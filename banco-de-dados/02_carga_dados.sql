@@ -8,7 +8,7 @@
 --     promocionais PROMO10, PROMO20, GAMER5 e VENCIDO10 (vencido).
 --   * Clientes: "Cliente Histórico de Vendas" e os seis clientes do
 --     assistente de IA (Ana Souza, Bruno Lima, Carla Mendes, Diego Rocha,
---     Elisa Martins e Felipe Alves), com endereços, cartões, preferências
+--     Elisa Martins e Felipe Alves), com endereços, preferências
 --     e conversas avaliadas como úteis / não úteis (dataset do ajuste fino).
 --   * Pedidos que geram o gráfico de análise: compras de nov/2025 a nov/2026
 --     em 7 categorias e nos status ENTREGUE, EM TRANSPORTE, APROVADA,

@@ -1,10 +1,12 @@
 ENTREGA FINAL — LABORATÓRIO DE ENGENHARIA DE SOFTWARE (LES) — 2º SEMESTRE DE 2026
 Projeto: Nexus — e-commerce de jogos
-Aluno: Fabrício de Souza Gonçalves
+Aluno: Fabrício de Souza Gonçalves — RA 1840482422047
 Data da entrega: 05/12/2026
 
 Todos os links abaixo são de acesso aberto (repositório público no GitHub, sem login).
-Os links de arquivo baixam o arquivo direto; os links de pasta abrem a pasta no GitHub.
+Os documentos (PPT, Word e Excel) abrem direto no navegador, no visualizador do Office
+na web, sem baixar nada; logo abaixo de cada um há também o link para baixar o arquivo.
+O código, os scripts SQL e as instruções abrem direto no GitHub.
 
 
 ================================================================================
@@ -21,19 +23,24 @@ Vídeo:
 [COLE AQUI O LINK DO VÍDEO]
 
 PPT (apresentação):
-https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Nexus_Apresentacao_Final.pptx
+https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FFabricio1317%2FProjeto_LES%2Fmaster%2Fdocs%2FNexus_Apresentacao_Final.pptx
+  baixar o arquivo: https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Nexus_Apresentacao_Final.pptx
 
 DVP — Documento de Visão do Projeto, versão 2.0 (atualizado com o que foi construído):
-https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/DVP_Nexus_v2.docx
+https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FFabricio1317%2FProjeto_LES%2Fmaster%2Fdocs%2FDVP_Nexus_v2.docx
+  baixar o arquivo: https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/DVP_Nexus_v2.docx
 
 Documento de casos de uso (CDU01 a CDU09):
-https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Casos_de_Uso_Nexus.docx
+https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FFabricio1317%2FProjeto_LES%2Fmaster%2Fdocs%2FCasos_de_Uso_Nexus.docx
+  baixar o arquivo: https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Casos_de_Uso_Nexus.docx
 
 Casos de teste (Plano de Testes 2.0: CT001 a CT055, matriz de rastreabilidade e resultados):
-https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Casos_de_Teste_Nexus.docx
+https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FFabricio1317%2FProjeto_LES%2Fmaster%2Fdocs%2FCasos_de_Teste_Nexus.docx
+  baixar o arquivo: https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Casos_de_Teste_Nexus.docx
 
 Estimativa (planilha PERT original + situação final de cada atividade):
-https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Estimativa_Nexus.xlsx
+https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FFabricio1317%2FProjeto_LES%2Fmaster%2Fdocs%2FEstimativa_Nexus.xlsx
+  baixar o arquivo: https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Estimativa_Nexus.xlsx
 
 Código-fonte:
   Backend (Java 21, Spring Boot 3.3.4):
@@ -72,12 +79,13 @@ Tudo fica em um único repositório. Estrutura da raiz:
 
 Projeto_LES/
 |-- docs/                          Documentação da entrega final
-|   |-- Nexus_Apresentacao_Final.pptx   PPT: descrição do e-commerce com tela do sistema,
-|   |                                   tecnologias planejadas x utilizadas (com o motivo
-|   |                                   de cada mudança), checklist de todos os RF, RNF e
-|   |                                   RN do DRS, cenários de testes automatizados em
-|   |                                   bullets e resumo do DVP, dos casos de uso, dos
-|   |                                   casos de teste e da estimativa
+|   |-- Nexus_Apresentacao_Final.pptx   PPT: descrição do e-commerce, as 25 telas do
+|   |                                   sistema (uma por slide), tecnologias planejadas x
+|   |                                   utilizadas (com o motivo de cada mudança),
+|   |                                   checklist de todos os RF, RNF e RN do DRS,
+|   |                                   cenários de testes automatizados em bullets e
+|   |                                   resumo do DVP, dos casos de uso, dos casos de
+|   |                                   teste e da estimativa
 |   |-- DVP_Nexus_v2.docx               DVP 2.0: visão, arquitetura, tecnologias, modelo de
 |   |                                   domínio, DER, implantação, checklist e mudanças em
 |   |                                   relação à versão 1.0
