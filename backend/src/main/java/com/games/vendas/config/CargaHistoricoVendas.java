@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.Year;
 import java.time.YearMonth;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,14 +29,17 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Massa de dados da análise de vendas (RF0055): compras de várias categorias, distribuídas pelos
- * últimos doze meses e pelo mês atual, em status distintos (ENTREGUE, EM TRANSPORTE, APROVADA,
- * REPROVADA e TROCADO). As datas são relativas ao dia da subida, então o gráfico sempre tem histórico.
- * Só é carregada com o banco sem compras.
+ * Massa de dados da análise de vendas (RF0055): compras de várias categorias, de novembro de 2025 a
+ * novembro de 2026, em status distintos (ENTREGUE, EM TRANSPORTE, APROVADA, REPROVADA e TROCADO).
+ * As datas são fixas, contadas a partir de {@link #MES_REFERENCIA}, para o período pedido na entrega
+ * final (10/11/2025 a 15/03/2026) ter vendas em todos os meses. Só é carregada com o banco sem compras.
  */
 @Component
 @Order(2)
 public class CargaHistoricoVendas implements ApplicationRunner {
+
+    /** Mês de referência das datas: "12 meses atrás" é novembro de 2025. */
+    static final YearMonth MES_REFERENCIA = YearMonth.of(2026, 11);
 
     private final PedidoRepository pedidoRepository;
     private final JogoRepository jogoRepository;
@@ -65,7 +67,7 @@ public class CargaHistoricoVendas implements ApplicationRunner {
                 "Casa", "Rua", "Rua dos Jogadores", "42", "Centro", "01310100", "São Paulo", "SP", "Brasil"));
 
         // meses atrás, dia, status e itens ("categoria:quantidade")
-        // de 12 a 7 meses atrás (subindo em nov/2026: de nov/2025 a abr/2026), para um ano inteiro de histórico
+        // de 12 a 7 meses antes de nov/2026 (de nov/2025 a abr/2026), para um ano inteiro de histórico
         compra(cliente, 12, 7, StatusPedido.ENTREGUE, "RPG:2", "Esporte:1");
         compra(cliente, 12, 18, StatusPedido.ENTREGUE, "Ação:1", "Corrida:1");
         compra(cliente, 12, 26, StatusPedido.REPROVADA, "Aventura:1");
@@ -122,7 +124,8 @@ public class CargaHistoricoVendas implements ApplicationRunner {
                 .map(e -> e.getKey().getPesoKg().multiply(BigDecimal.valueOf(e.getValue())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        Pedido pedido = new Pedido(gerarCodigo(), c.getId(), endereco, freteService.calcular(peso, c.getEnderecoEstado()));
+        LocalDateTime data = MES_REFERENCIA.minusMonths(mesesAtras).atDay(dia).atTime(10, 0);
+        Pedido pedido = new Pedido(gerarCodigo(data.getYear()), c.getId(), endereco, freteService.calcular(peso, c.getEnderecoEstado()));
         quantidades.forEach(pedido::adicionarItem);
 
         boolean recusado = status == StatusPedido.REPROVADA;
@@ -132,7 +135,6 @@ public class CargaHistoricoVendas implements ApplicationRunner {
         aplicarStatus(pedido, status);
 
         Pedido salvo = pedidoRepository.save(pedido);
-        LocalDateTime data = YearMonth.now().minusMonths(mesesAtras).atDay(dia).atTime(10, 0);
         pedidoRepository.definirDataCompra(salvo.getId(), data.isAfter(LocalDateTime.now()) ? LocalDateTime.now().minusMinutes(1) : data);
     }
 
@@ -153,7 +155,7 @@ public class CargaHistoricoVendas implements ApplicationRunner {
         }
     }
 
-    private String gerarCodigo() {
-        return "PED-" + Year.now() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+    private String gerarCodigo(int ano) {
+        return "PED-" + ano + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
 }

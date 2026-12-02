@@ -1,7 +1,7 @@
 # Nexus — Clientes e Vendas (backend + frontend + testes automatizados)
 
-Dois módulos do Nexus, com testes automatizados de interface (Cypress)
-cobrindo os RF/RN/RNF do DRS:
+Os módulos do Nexus, com testes automatizados de interface (Cypress) e
+unitários (JUnit) cobrindo os RF/RN/RNF do DRS:
 
 - **Gestão de clientes** — cadastrar, consultar, alterar e inativar
   clientes, mais endereços (RF0026), cartões de crédito (RF0027), troca de
@@ -14,6 +14,21 @@ cobrindo os RF/RN/RNF do DRS:
 - **Análise de vendas** — histórico de vendas por período comparando
   categorias de produtos em um gráfico de linhas (RF0055 / RNF0043), só para
   o perfil administrador.
+- **Assistente de recomendação com IA** — chat com IA generativa local
+  (Qwen2.5 1.5B no Ollama, com ajuste fino LoRA) que recomenda jogos pelo
+  histórico, gosto, plataforma e orçamento do cliente (RNF0044).
+
+## Documentação da entrega final
+
+| Artefato | Arquivo |
+|---|---|
+| Apresentação (descrição, tecnologias, checklist do DRS, testes e resumos) | [docs/Nexus_Apresentacao_Final.pptx](docs/Nexus_Apresentacao_Final.pptx) |
+| Documento de Visão do Projeto, versão 2.0 | [docs/DVP_Nexus_v2.docx](docs/DVP_Nexus_v2.docx) |
+| Especificação de casos de uso (CDU01 a CDU09) | [docs/Casos_de_Uso_Nexus.docx](docs/Casos_de_Uso_Nexus.docx) |
+| Plano e casos de teste, versão 2.0 (CT001 a CT055 e matriz) | [docs/Casos_de_Teste_Nexus.docx](docs/Casos_de_Teste_Nexus.docx) |
+| Estimativa e situação final das atividades | [docs/Estimativa_Nexus.xlsx](docs/Estimativa_Nexus.xlsx) |
+| Ambiente, banco de dados e deploy (passo a passo) | [INSTALACAO.md](INSTALACAO.md) |
+| Scripts do banco (criação e carga da apresentação) | [banco-de-dados/](banco-de-dados/) |
 
 ## Estrutura
 
@@ -72,14 +87,17 @@ nexus-crud/
 │           │       └── persistence/repository/
 │           └── config/                         # CargaAssistente (massa de dados), RecomendacaoWebConfig
 │       resources/                              # application.properties, static/ (frontend)
-│       test/java/.../application/service/      # testes unitários (JUnit + Mockito) do ClienteService
-├── ia-local/                    # IA local: treinar_lora.py (ajuste fino LoRA), baixar_modelo.py, requirements.txt
+│       test/java/.../application/service/      # testes unitários (JUnit + Mockito) do ClienteService e da ConferenciaResposta
+├── ia-local/                    # IA local: treinar_lora.py (ajuste fino LoRA), baixar_modelo.py, instalar_modelo_ajustado.ps1, requirements.txt
+├── banco-de-dados/              # 01_criacao_tabelas.sql e 02_carga_dados.sql (banco da apresentação)
+├── docs/                        # artefatos da entrega final (apresentação, DVP, casos de uso, casos de teste, estimativa)
+├── INSTALACAO.md                # ambiente, banco de dados, testes e deploy
 ├── cypress/
 │   ├── e2e/cliente-crud.cy.js          # suíte do módulo de clientes (37 testes)
 │   ├── e2e/pedido-caminho-feliz.cy.js  # criação de pedido — suíte da fase anterior (23 testes)
-│   ├── e2e/venda-ponta-a-ponta.cy.js   # venda do carrinho ao fechamento da troca — roteiro mínimo 1–11 (27 testes)
+│   ├── e2e/venda-ponta-a-ponta.cy.js   # venda do carrinho ao fechamento da troca — roteiro mínimo 1–11 e segurança (30 testes)
 │   ├── e2e/analise-vendas.cy.js        # análise de vendas por categoria — roteiro mínimo 1–8 (11 testes)
-│   ├── e2e/assistente-ia.cy.js         # chatbot de recomendação com IA (RNF0044)
+│   ├── e2e/assistente-ia.cy.js         # chatbot de recomendação com IA (RNF0044) (24 testes)
 │   └── support/                        # cpf-generator.js e vendas-helpers.js (pré-condições e ações comuns)
 ├── cypress.config.js
 └── package.json
@@ -371,10 +389,13 @@ compras.
 ### Massa de dados
 
 Na subida com o banco vazio, a `CargaHistoricoVendas` cadastra a cliente
-"Cliente Histórico de Vendas" e 39 compras de 7 categorias, espalhadas pelos
-últimos doze meses e pelo mês atual (subindo em novembro de 2026: de novembro de 2025 a novembro de 2026), nos status ENTREGUE, EM TRANSPORTE,
-APROVADA, REPROVADA e TROCADO. As datas são relativas ao dia da subida, então
-o gráfico sempre tem histórico.
+"Cliente Histórico de Vendas" e 39 compras de 7 categorias, de novembro de
+2025 a novembro de 2026, nos status ENTREGUE, EM TRANSPORTE, APROVADA,
+REPROVADA e TROCADO. As datas são fixas, contadas a partir do mês de
+referência (`MES_REFERENCIA`, novembro de 2026), para o período pedido na
+entrega final (10/11/2025 a 15/03/2026) ter vendas em todos os meses. O
+script `banco-de-dados/02_carga_dados.sql` também traz pedidos de nov/2025
+a nov/2026 para o banco da apresentação (ver `INSTALACAO.md`).
 
 ### Endpoints
 
@@ -484,7 +505,7 @@ próprio cliente**, no painel "Minhas preferências" da aba do assistente:
      ou dentro daquele valor, já filtrados pelo perfil (`EstilosDeJogo.blocoDoPedido`
      e `PerfilRecomendacaoService.blocoOrcamento`). É o mesmo bloco no chat e
      nos exemplos do treino, então o modelo aprende a recomendar a partir dele.
-     Um modelo de 1,5B não cruza bem sozinho a frase do cliente com as 82
+     Um modelo de 1,5B não cruza bem sozinho a frase do cliente com as 123
      linhas do catálogo.
    - **Plataformas:** cada jogo é vendido nas plataformas em que foi lançado de
      fato, uma versão por plataforma (ex.: Hollow Knight no PC e no Switch).
@@ -492,10 +513,12 @@ próprio cliente**, no painel "Minhas preferências" da aba do assistente:
      plataformas. Quem marcou plataformas no perfil só recebe recomendações
      delas (`PerfilRecomendacaoService.daPlataformaDoCliente`). Sem plataforma
      marcada, vale qualquer uma.
-   - **Catálogo:** são 82 jogos em 208 versões. Cada um dos 14 gêneros tem
+   - **Catálogo:** são 123 jogos em 372 versões. Cada um dos 14 gêneros tem
      pelo menos 3 jogos em cada uma das 4 plataformas (PC, Nintendo Switch,
-     PlayStation 5 e Xbox Series X|S). Assim, qualquer combinação marcada no
-     perfil tem recomendação. Dois testes do Cypress conferem isso: a
+     PlayStation 5 e Xbox Series X|S), e também pelo menos 3 de até R$ 100.
+     Assim, qualquer combinação marcada no perfil tem recomendação, mesmo com
+     orçamento baixo. Cada plataforma tem o seu preço (PlayStation 5 e Xbox
+     iguais; PC e Switch mais baratos). Dois testes do Cypress conferem isso: a
      contagem por combinação e as 3 primeiras recomendações para cada uma das
      56 combinações (`GET /api/clientes/{id}/assistente/recomendacoes`).
    - **Orçamento:** o orçamento do perfil é o preço máximo por jogo. Acima dele
@@ -523,6 +546,16 @@ próprio cliente**, no painel "Minhas preferências" da aba do assistente:
    - **Gênero pedido:** "quero um jogo de corrida" acrescenta o bloco JOGOS DO
      GÊNERO PEDIDO, só com os jogos daquele gênero que respeitam plataformas,
      orçamento e o que o cliente já tem (`blocoGenero`).
+   - **Continuação da conversa** (`ContinuacaoConversa`): respostas curtas como
+     "sim", "não, obrigado", "o segundo" ou "quero ver somente os de PC" viram
+     o pedido completo a partir da resposta anterior do assistente.
+   - **Perguntas sobre a loja** (`PerguntasDoCatalogo`): mais barato, mais caro,
+     mais vendidos, lançamentos, clássicos, quantidade de jogos, plataformas,
+     gêneros e jogos de uma empresa são respondidos com os dados do catálogo e
+     das vendas. "E de PC?" ou "e de corrida?" continuam a mesma pergunta.
+   - **Pedidos fora do comum** (`PedidosIncomuns`): jogar no banho, dirigindo ou
+     dormindo recebe sugestões para jogar depois; uma dúvida da vida real
+     ("vale a pena comprar um carro?") é ligada a um gênero do catálogo.
 4. **Ajuste fino** (`TreinamentoService` → `OllamaLocal` → `ia-local/treinar_lora.py`):
    - **Treino:** adaptador LoRA (rank 16) nas 8 últimas camadas do Qwen2.5, por
      2 épocas. A perda é calculada só nas falas do assistente.
@@ -562,9 +595,10 @@ seis conversas avaliadas (quatro úteis e duas não úteis):
 Com a massa de dados mais as vendas do histórico, o dataset tem **150
 exemplos**: 126 das vendas e 24 do feedback útil.
 
-O catálogo inicial tem **37 jogos** em 13 gêneros: os 8 originais, 14 para
-dar opções às recomendações e 15 de estilos variados (criação, simulação,
-estratégia, terror, puzzle, cooperativo, luta, tiro). Cada jogo tem
+O catálogo inicial tem **123 jogos** (372 versões, uma por plataforma) em 14
+gêneros, com estilos variados (criação, simulação, estratégia, terror, puzzle,
+cooperativo, luta, tiro) e jogos de até R$ 100 em todos os gêneros e plataformas.
+Cada jogo tem
 **características** (ex.: Minecraft: "construir e criar o que quiser,
 liberdade total, sobrevivência, multijogador"). A IA as vê no catálogo e as
 usa para responder pedidos por estilo.
@@ -640,11 +674,12 @@ Opcionais, por variável de ambiente ou `application.properties`:
 |---|---|
 | Massa de dados | Clientes com preferências distintas e feedback suficiente; dataset com exemplos de vendas e de feedback. |
 | Roteiros 2 e 3 | Nos exemplos de treino, Ana recebe RPG/aventura e Bruno, esporte/corrida; ninguém recebe jogo já comprado. |
-| Critério e | O cliente marca gêneros, plataformas e orçamento; as preferências ficam salvas, e orçamento inválido é recusado. |
+| Critério e | O cliente marca gêneros, plataformas e orçamento; as preferências ficam salvas, e orçamento inválido é recusado. O catálogo tem pelo menos 3 jogos (e 3 de até R$ 100) de cada gênero em cada plataforma, cada plataforma tem o seu preço, e com vários gêneros marcados as recomendações trazem um de cada. |
 | Roteiro 7 | Avaliar no chat registra o feedback: aparece para o cliente e para o administrador, e muda o dataset do próximo treino. |
 | Roteiro 8 | A aba de treinamento mostra procedimento, dataset, histórico e feedback. Sem a IA pronta, o treino é recusado com a orientação. |
 | Critério a | O chat é do perfil cliente (403 para o administrador); o treinamento é do administrador. |
 | Roteiros 1 a 6 com a IA real | Rodam com o Ollama aberto: recomendações coerentes e diferentes para Ana e Bruno, busca, dúvida, conteúdo e avaliação de uma resposta real. |
+| Conversa básica com a IA real | Rodam com o Ollama aberto: "sim" e "não, obrigado" continuam ou encerram a conversa; "quero ver somente os de PC" filtra a lista anterior; jogo procurado com erro de digitação; perguntas sobre a loja (mais barato, mais caro, mais vendidos, por empresa, quantidade) e a continuação "e de PC?"; pedidos fora do comum; um jogo de cada gênero marcado; preferências mudadas na tela sem gênero ou plataforma inventados. |
 
 Nenhum teste inicia um ajuste fino, porque ele leva cerca de 8 horas.
 
@@ -779,10 +814,12 @@ conforme o texto literal do requisito; remoções não geram log.
 - **Controle de estoque** — RF0051/RF0052 e RN0050–RN0062. Existe apenas o
   ajuste manual de estoque na Gestão de vendas; a baixa por venda (RF0053)
   e a reentrada por troca (RF0054) estão implementadas.
-- **Análise além do RF0055/RNF0043/RN0072/RNF0045** — RF0056–RF0058,
-  RN0071, RN0073, RN0074 e RNF0046 (numeração do DRS; não confundir com
-  RNF0045/RNF0046 da atividade de venda, que correspondem às RN0045/RN0046
-  do DRS). Comparação por produto individual, exportação e projeções também
-  ficam de fora, conforme a atividade.
+- **Exportação dos dados do gráfico** — RF0058 (numeração do DRS) não foi
+  implementado. Comparação por produto individual e projeções também ficam
+  de fora, conforme a atividade. A RN0074 é atendida em parte: o gráfico
+  conta só as compras ENTREGUE, critério da atividade. Os demais requisitos
+  da análise (RF0055–RF0057, RN0071–RN0073, RNF0043–RNF0046) estão
+  implementados, o RNF0044 do eixo em parte (rótulos sem centavos); a
+  situação de cada um está no checklist da apresentação e do DVP.
 - **Recomendação fora do chat e outros canais de atendimento** — fora do
   escopo da atividade do RNF0044.

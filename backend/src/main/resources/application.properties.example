@@ -1,14 +1,28 @@
+# Arquivo de EXEMPLO. Copie para application.properties (que fica fora do git) e troque a senha.
+# Nunca coloque senhas ou chaves reais neste arquivo de exemplo.
 spring.application.name=nexus-cliente-crud
 server.port=8080
 
-# Conexão com o PostgreSQL
-spring.datasource.url=jdbc:postgresql://localhost:5432/postgres?stringtype=unspecified
+# Conexão com o PostgreSQL (banco criado e populado pelos scripts de banco-de-dados/, ver INSTALACAO.md)
+spring.datasource.url=jdbc:postgresql://localhost:5432/nexus?stringtype=unspecified
 spring.datasource.driver-class-name=org.postgresql.Driver
 spring.datasource.username=postgres
 spring.datasource.password=SUA_SENHA_AQUI
 
-# Configuração do Hibernate/JPA
-spring.jpa.hibernate.ddl-auto=create-drop
-spring.jpa.show-sql=true
+# Hibernate/JPA
+# validate    -> usa as tabelas criadas pelo banco-de-dados/01_criacao_tabelas.sql (recomendado)
+# create-drop -> o Hibernate recria as tabelas a cada subida e as cargas em Java repõem os dados de demonstração
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.show-sql=false
 spring.jpa.properties.hibernate.format_sql=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+# IA generativa do assistente (RNF0044). Todos opcionais; os valores abaixo são os padrões.
+# nexus.ia.provedor=local                      # local (Ollama, gratuito) ou vertex (Google Vertex AI, pago)
+# nexus.ia.local.ollama-url=http://localhost:11434
+# nexus.ia.local.modelo-base=qwen2.5:1.5b
+# nexus.ia.retreino.automatico=true            # novo ajuste fino sozinho a cada 10 dados novos
+# nexus.ia.retreino.novos-dados=10
+# nexus.ia.epocas=2
+# Só para nexus.ia.provedor=vertex (a chave fica num arquivo fora do projeto):
+# nexus.ia.projeto=ID_DO_PROJETO_GOOGLE
+# nexus.ia.credenciais=C:/caminho/fora/do/projeto/credencial.json
