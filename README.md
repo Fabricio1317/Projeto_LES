@@ -376,10 +376,6 @@ comparando categorias de produtos em um gráfico de linhas.
 | RN0072 Período mínimo e máximo | O período vai de **1 a 24 meses**, contando a data de fim: 01/03 a 31/03 é um mês; 01/01/2024 a 31/12/2025, 24 meses. Fora disso, **422** com o código `RN0072`. | "aceita períodos de 1 a 24 meses e recusa os menores e os maiores" |
 | RNF0045 Legenda | A legenda (cor, categoria e total) fica **abaixo** do gráfico. | "a legenda fica na parte inferior do gráfico, com a cor de cada categoria" |
 
-Ficaram de fora, por decisão da atividade: o RN0074 do DRS (contar APROVADA,
-EM TRANSPORTE e ENTREGUE), porque o critério (d) pede **somente ENTREGUE**, e o
-RF0058 (exportar em planilha), porque a exportação de dados está no "Fora do escopo".
-
 Os valores esperados nos roteiros 1, 2 e 4 não são fixos no teste: são
 calculados a partir das compras ENTREGUE que a API de pedidos devolve, e
 comparados mês a mês com o gráfico e com a tabela. Os roteiros 5 e 6 criam
@@ -805,21 +801,3 @@ ações automáticas (validação do pagamento, notificações). Em um
 sistema com login real, este valor viria do usuário autenticado na
 sessão. A auditoria cobre inserções e alterações (INSERT/UPDATE),
 conforme o texto literal do requisito; remoções não geram log.
-
-## Fora do escopo desta entrega
-
-- **Estorno e recusa de troca** — fora dos requisitos, conforme a atividade.
-- **Cadastro de jogos** — RF0011–RF0016 e RN0011–RN0017 (no DRS, "livros"). Existe apenas
-  um cadastro simplificado (`POST /api/jogos`) para alimentar a loja.
-- **Controle de estoque** — RF0051/RF0052 e RN0050–RN0062. Existe apenas o
-  ajuste manual de estoque na Gestão de vendas; a baixa por venda (RF0053)
-  e a reentrada por troca (RF0054) estão implementadas.
-- **Exportação dos dados do gráfico** — RF0058 (numeração do DRS) não foi
-  implementado. Comparação por produto individual e projeções também ficam
-  de fora, conforme a atividade. A RN0074 é atendida em parte: o gráfico
-  conta só as compras ENTREGUE, critério da atividade. Os demais requisitos
-  da análise (RF0055–RF0057, RN0071–RN0073, RNF0043–RNF0046) estão
-  implementados, o RNF0044 do eixo em parte (rótulos sem centavos); a
-  situação de cada um está no checklist da apresentação e do DVP.
-- **Recomendação fora do chat e outros canais de atendimento** — fora do
-  escopo da atividade do RNF0044.
