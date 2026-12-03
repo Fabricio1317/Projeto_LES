@@ -19,9 +19,6 @@ https://github.com/Fabricio1317/Projeto_LES
 Código completo compactado (.zip):
 https://github.com/Fabricio1317/Projeto_LES/archive/refs/heads/master.zip
 
-Vídeo:
-[COLE AQUI O LINK DO VÍDEO]
-
 PPT (apresentação):
 https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FFabricio1317%2FProjeto_LES%2Fmaster%2Fdocs%2FNexus_Apresentacao_Final.pptx
   baixar o arquivo: https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Nexus_Apresentacao_Final.pptx
