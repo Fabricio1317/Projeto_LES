@@ -11,11 +11,12 @@ const analise = {
 
 // --------------------- perfil (sem login: escolhido na barra superior) ---------------------
 function aplicarPerfil() {
-  const admin = perfilAtual() === "ADMINISTRADOR";
-  // análise de vendas e gestão de vendas (despacho, trocas, cupons, estoque e parâmetros) são do administrador
+  const admin = perfilAdministrativo();
+  // análise de vendas, gestão de vendas e gestão de jogos são do administrador e do gerente de vendas
   document.querySelector("[data-cy=nav-analise]").hidden = !admin;
   document.querySelector("[data-cy=nav-vendas]").hidden = !admin;
-  const abertaProibida = !admin && (!el("tab-analise").hidden || !el("tab-vendas").hidden);
+  document.querySelector("[data-cy=nav-jogos]").hidden = !admin;
+  const abertaProibida = !admin && (!el("tab-analise").hidden || !el("tab-vendas").hidden || !el("tab-jogos").hidden);
   if (abertaProibida) document.querySelector('[data-tab="tab-cadastro"]').click();
 }
 
@@ -39,7 +40,7 @@ function dataIso(d) {
 
 async function carregarAnalise() {
   limparMensagem();
-  const admin = perfilAtual() === "ADMINISTRADOR";
+  const admin = perfilAdministrativo();
   el("analise-acesso-negado").hidden = admin;
   el("form-analise").hidden = !admin;
   if (!admin) {
@@ -99,11 +100,15 @@ el("form-analise").addEventListener("submit", async (ev) => {
   const categorias = [...document.querySelectorAll("[data-cy=categoria-check]:checked")].map((c) => c.value);
   try {
     const inicioConsulta = performance.now();
-    const historico = await AnaliseApi.vendasPorCategoria(form.elements["inicio"].value, form.elements["fim"].value, categorias);
+    const historico = await AnaliseApi.vendasPorCategoria(form.elements["inicio"].value, form.elements["fim"].value, categorias,
+      form.elements["criterio"].value);
     const ms = Math.round(performance.now() - inicioConsulta);
     el("analise-tempo").textContent = `Consulta respondida em ${ms} ms`;
     el("analise-tempo").dataset.ms = ms;
     analise.ultimoResultado = historico;
+    analise.ultimaConsulta = { inicio: form.elements["inicio"].value, fim: form.elements["fim"].value, categorias,
+      criterio: form.elements["criterio"].value };
+    el("analise-criterio-usado").textContent = `Status considerados: ${historico.statusConsiderados.join(", ")}`;
     renderizarResultado(historico);
   } catch (erro) {
     el("analise-resultado").hidden = true;
@@ -113,7 +118,8 @@ el("form-analise").addEventListener("submit", async (ev) => {
 
 // --------------------- resultado ---------------------
 const corDaSerie = (categoria) => `var(--serie-${analise.slotPorCategoria.get(categoria) || 1})`;
-const formatarEixo = (v) => "R$ " + v.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+// RNF0044 — valores do eixo Y no formato monetário brasileiro (R$ 1.000,00)
+const formatarEixo = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2 });
 
 function renderizarResultado(h) {
   el("analise-resultado").hidden = false;
@@ -140,7 +146,7 @@ function desenharGrafico(h) {
   const largura = Math.max(area.clientWidth, 320);
   const altura = 320;
   const rotulosDiretos = h.series.length <= 4;
-  const m = { topo: 16, direita: rotulosDiretos ? 120 : 20, base: 40, esquerda: 84 };
+  const m = { topo: 16, direita: rotulosDiretos ? 120 : 20, base: 40, esquerda: 104 };
   const larguraUtil = largura - m.esquerda - m.direita;
   const alturaUtil = altura - m.topo - m.base;
 
@@ -236,4 +242,24 @@ window.addEventListener("resize", () => {
   redimensionando = setTimeout(() => {
     if (analise.ultimoResultado && !el("analise-resultado").hidden) desenharGrafico(analise.ultimoResultado);
   }, 150);
+});
+
+// --------------------- RF0058 — exportação dos dados do gráfico em planilha ---------------------
+el("btn-exportar-analise").addEventListener("click", async () => {
+  limparMensagem();
+  const c = analise.ultimaConsulta;
+  if (!c) return;
+  try {
+    const { blob, nome } = await AnaliseApi.planilha(c.inicio, c.fim, c.categorias, c.criterio);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = nome;
+    link.dataset.cy = "link-planilha";
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
+    mostrarMensagem(`Planilha ${nome} exportada com os dados do gráfico.`, "sucesso");
+  } catch (erro) {
+    mostrarMensagem(mensagemDeErro(erro), "erro");
+  }
 });

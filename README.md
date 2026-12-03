@@ -11,9 +11,14 @@ unitários (JUnit) cobrindo os RF/RN/RNF do DRS:
   (APROVADA/REPROVADA), despacho, entrega e o ciclo completo da troca
   (solicitação, autorização com notificação, recebimento, cupom de troca e
   reentrada no estoque).
+- **Cadastro de jogos, precificação e estoque** — cadastrar, consultar,
+  alterar, inativar e ativar jogos (RF0011–RF0016), preço pelo grupo de
+  precificação (RN0013/RN0014), entrada em estoque com fornecedor e custo
+  (RF0051/RF0052) e inativação automática (RF0013), com o perfil **Gerente de
+  vendas** para vender abaixo da margem com justificativa.
 - **Análise de vendas** — histórico de vendas por período comparando
-  categorias de produtos em um gráfico de linhas (RF0055 / RNF0043), só para
-  o perfil administrador.
+  categorias de produtos em um gráfico de linhas (RF0055 / RNF0043), com
+  exportação em planilha (RF0058), para o administrador e o gerente de vendas.
 - **Assistente de recomendação com IA** — chat com IA generativa local
   (Qwen2.5 1.5B no Ollama, com ajuste fino LoRA) que recomenda jogos pelo
   histórico, gosto, plataforma e orçamento do cliente (RNF0044).
@@ -22,10 +27,10 @@ unitários (JUnit) cobrindo os RF/RN/RNF do DRS:
 
 | Artefato | Arquivo |
 |---|---|
-| Apresentação (descrição, tecnologias, checklist do DRS, testes e resumos) | [docs/Nexus_Apresentacao_Final.pptx](docs/Nexus_Apresentacao_Final.pptx) |
+| Apresentação (protótipos, telas, kanban, checklist do DRS, testes com os prints das execuções e resumos) | [docs/Nexus_Apresentacao_Final.pptx](docs/Nexus_Apresentacao_Final.pptx) |
 | Documento de Visão do Projeto, versão 2.0 | [docs/DVP_Nexus_v2.docx](docs/DVP_Nexus_v2.docx) |
-| Especificação de casos de uso (CDU01 a CDU09) | [docs/Casos_de_Uso_Nexus.docx](docs/Casos_de_Uso_Nexus.docx) |
-| Plano e casos de teste, versão 2.0 (CT001 a CT055 e matriz) | [docs/Casos_de_Teste_Nexus.docx](docs/Casos_de_Teste_Nexus.docx) |
+| Especificação de casos de uso (CDU01 a CDU11) | [docs/Casos_de_Uso_Nexus.docx](docs/Casos_de_Uso_Nexus.docx) |
+| Plano e casos de teste, versão 2.0 (CT001 a CT067 e matriz) | [docs/Casos_de_Teste_Nexus.docx](docs/Casos_de_Teste_Nexus.docx) |
 | Estimativa e situação final das atividades | [docs/Estimativa_Nexus.xlsx](docs/Estimativa_Nexus.xlsx) |
 | Ambiente, banco de dados e deploy (passo a passo) | [INSTALACAO.md](INSTALACAO.md) |
 | Scripts do banco (criação e carga da apresentação) | [banco-de-dados/](banco-de-dados/) |
@@ -55,21 +60,21 @@ nexus-crud/
 │       │           └── repository/             # ClienteRepository, EnderecoRepository, CartaoRepository, LogTransacaoRepository
 │       └── vendas/
 │           ├── domain/
-│           │   ├── entity/                     # Jogo, Carrinho, CarrinhoItem, Pedido, PedidoItem, PagamentoCartao, PedidoCupom, Cupom, EnderecoEntrega, ParametroSistema, Troca, TrocaItem, Notificacao
-│           │   └── enums/                      # StatusPedido, StatusTroca, TipoTroca, TipoCupom, SituacaoItemCarrinho, PerfilUsuario
+│           │   ├── entity/                     # Jogo, GrupoPrecificacao, EntradaEstoque, SituacaoJogo, Carrinho, CarrinhoItem, Pedido, PedidoItem, PagamentoCartao, PedidoCupom, Cupom, EnderecoEntrega, ParametroSistema, Troca, TrocaItem, Notificacao
+│           │   └── enums/                      # StatusPedido, StatusTroca, TipoTroca, TipoCupom, SituacaoItemCarrinho, PerfilUsuario, CategoriaInativacao, CategoriaAtivacao
 │           ├── application/
-│           │   ├── service/                    # CarrinhoService, PedidoService, TrocaService, NotificacaoService, CupomService, JogoService, EstoqueService, FreteService, ParametroService, AnaliseVendasService
+│           │   ├── service/                    # CarrinhoService, PedidoService, TrocaService, NotificacaoService, CupomService, JogoService, GrupoPrecificacaoService, EntradaEstoqueService, InativacaoAutomaticaService, EstoqueService, FreteService, ParametroService, AnaliseVendasService
 │           │   ├── event/                      # CompraFinalizadaEvent
 │           │   ├── listener/                   # ValidacaoAutomaticaPagamento (validação automática do pagamento)
 │           │   └── gateway/                    # OperadoraCartaoSimulada (operadora de cartão simulada)
 │           ├── adapter/
 │           │   ├── in/web/
-│           │   │   ├── controller/             # CarrinhoController, PedidoController, TrocaController, NotificacaoController, CupomController, JogoController, ParametroController, AnaliseVendasController
-│           │   │   ├── interceptor/            # PerfilAdministradorInterceptor + @SomenteAdministrador (rotas do administrador)
+│           │   │   ├── controller/             # CarrinhoController, PedidoController, TrocaController, NotificacaoController, CupomController, JogoController, GrupoPrecificacaoController, ParametroController, AnaliseVendasController
+│           │   │   ├── interceptor/            # PerfilAdministradorInterceptor + @SomenteAdministrador (rotas do administrador e do gerente de vendas)
 │           │   │   └── dto/request/ e dto/response/
 │           │   └── out/persistence/
 │           │       └── repository/             # repositórios Spring Data JPA
-│           └── config/                         # CargaInicialDominio (RNF0013), CargaHistoricoVendas (massa de dados da análise), WebConfig
+│           └── config/                         # CargaInicialDominio (RNF0013, grupos de precificação), CompletarCadastroJogos, CargaHistoricoVendas (massa de dados da análise), WebConfig
 │       └── recomendacao/                       # assistente de recomendação com IA generativa (RNF0044)
 │           ├── domain/
 │           │   ├── entity/                     # PreferenciaCliente, MensagemAssistente, TreinamentoModelo
@@ -87,7 +92,7 @@ nexus-crud/
 │           │       └── persistence/repository/
 │           └── config/                         # CargaAssistente (massa de dados), RecomendacaoWebConfig
 │       resources/                              # application.properties, static/ (frontend)
-│       test/java/.../application/service/      # testes unitários (JUnit + Mockito) do ClienteService e da ConferenciaResposta
+│       test/java/                              # 39 testes unitários (JUnit + Mockito): ClienteService, ConferenciaResposta, precificação, JogoService, EntradaEstoqueService e inativação automática
 ├── ia-local/                    # IA local: treinar_lora.py (ajuste fino LoRA), baixar_modelo.py, instalar_modelo_ajustado.ps1, requirements.txt
 ├── banco-de-dados/              # 01_criacao_tabelas.sql e 02_carga_dados.sql (banco da apresentação)
 ├── docs/                        # artefatos da entrega final (apresentação, DVP, casos de uso, casos de teste, estimativa)
@@ -98,6 +103,7 @@ nexus-crud/
 │   ├── e2e/venda-ponta-a-ponta.cy.js   # venda do carrinho ao fechamento da troca — roteiro mínimo 1–11 e segurança (30 testes)
 │   ├── e2e/analise-vendas.cy.js        # análise de vendas por categoria — roteiro mínimo 1–8 (11 testes)
 │   ├── e2e/assistente-ia.cy.js         # chatbot de recomendação com IA (RNF0044) (24 testes)
+│   ├── e2e/cadastro-jogos.cy.js        # jogos, precificação, estoque, perfil gerente, loja e itens finais da análise (27 testes)
 │   └── support/                        # cpf-generator.js e vendas-helpers.js (pré-condições e ações comuns)
 ├── cypress.config.js
 └── package.json
@@ -128,6 +134,7 @@ npm install
 npx cypress open     # modo interativo, bom para a apresentação ao vivo
 # ou
 npx cypress run      # modo headless, roda todas as suítes
+npx cypress run --spec cypress/e2e/cadastro-jogos.cy.js         # só jogos, precificação e estoque
 npx cypress run --spec cypress/e2e/assistente-ia.cy.js          # só o assistente com IA (apresentação)
 npx cypress run --spec cypress/e2e/analise-vendas.cy.js         # só a análise de vendas
 npx cypress run --spec cypress/e2e/venda-ponta-a-ponta.cy.js    # só a venda de ponta a ponta
@@ -155,8 +162,12 @@ e notificações. A aba **Gestão de vendas** é a visão do administrador:
 compras (despachar e confirmar entrega), pedidos de troca (autorizar e
 confirmar recebimento), estoque, cupons e parâmetros. A validação do
 pagamento não tem botão: é feita pelo sistema, e as telas se atualizam
-sozinhas enquanto há compra EM PROCESSAMENTO. A aba **Análise de vendas** só
-aparece com o perfil **Administrador**, escolhido no canto superior direito.
+sozinhas enquanto há compra EM PROCESSAMENTO. As abas **Jogos** e **Análise de
+vendas** aparecem com o perfil **Administrador** ou **Gerente de vendas**,
+escolhido no canto superior direito. Na **Loja**, o cliente busca no catálogo
+(título, desenvolvedora ou distribuidora, com filtros de categoria e
+plataforma), vê os jogos recomendados pelas preferências dele e abre os
+detalhes de cada jogo.
 
 ## Rastreabilidade — Clientes (`cliente-crud.cy.js`)
 
@@ -694,6 +705,38 @@ Nenhum teste inicia um ajuste fino, porque ele leva cerca de 8 horas.
 | `GET /api/ia/dataset` e `/api/ia/dataset/arquivo` | Administrador | Resumo e JSONL do próximo ajuste fino |
 | `GET/POST /api/ia/treinamentos` | Administrador | Histórico e início de um ajuste fino |
 | `GET /api/ia/feedbacks` | Administrador | Todas as avaliações registradas |
+
+## Cadastro de jogos, precificação e estoque (`cadastro-jogos.cy.js`)
+
+Aba **Jogos** (perfis Administrador e Gerente de vendas). O código do jogo
+(`JOG-000000`) é gerado pelo sistema (RNF0021) e todas as operações vão para o
+log de auditoria (RNF0012).
+
+| Requisito | Como o sistema atende |
+|---|---|
+| RF0011 / RN0011 / RN0012 | Cadastro com todos os dados do DRS (título, plataforma, gênero e categorias adicionais, desenvolvedora, distribuidora, edição, ano, classificação, código do produto, mídias, sinopse, dimensões, peso, código de barras e grupo de precificação); código de barras repetido é recusado |
+| RN0013 / RF0052 | Preço de venda = maior valor de custo × (1 + margem do grupo): Independentes 25%, Catálogo 35% e Lançamentos 45%, arredondado em centavos |
+| RN0014 | Preço abaixo da margem só com o perfil **Gerente de vendas** e justificativa (o administrador recebe 422 `RN0014`) |
+| RF0012 / RF0016 / RN0015 / RN0017 | Inativar e ativar com categoria e justificativa obrigatórias; o histórico fica no jogo e o jogo inativo sai da Loja |
+| RF0013 / RN0016 | Inativação automática todo dia às 3h (ou pelo botão **Executar agora**): jogos ativos sem estoque com vendas abaixo do valor mínimo no período viram FORA DE MERCADO |
+| RF0014 / RF0015 | Alteração de todos os dados e consulta com filtros isolados ou combinados |
+| RF0051 / RN0050 / RN0051 / RN0061 / RN0062 / RNF0064 | Entrada em estoque com quantidade, custo, fornecedor e data; soma ao estoque e recalcula o preço pelo maior custo |
+| RF0058 / RN0074 | Exportação dos dados do gráfico em planilha e o critério de status APROVADA, EM TRANSPORTE e ENTREGUE na análise |
+
+### Endpoints
+
+| Método e rota | Uso |
+|---|---|
+| `GET /api/jogos/consulta?titulo=&categoria=&plataforma=&situacao=...` | Consulta com filtros |
+| `GET /api/jogos/{id}` · `POST /api/jogos` · `PUT /api/jogos/{id}` | Detalhes, cadastro e alteração |
+| `PATCH /api/jogos/{id}/inativar` · `PATCH /api/jogos/{id}/ativar` · `GET /api/jogos/{id}/situacoes` | Inativação, ativação e histórico |
+| `POST /api/jogos/{id}/entradas` · `GET /api/jogos/{id}/entradas` | Entrada em estoque e histórico das entradas |
+| `POST /api/jogos/inativacao-automatica` | Executa a inativação automática na hora |
+| `GET /api/grupos-precificacao` · `PUT /api/grupos-precificacao/{id}` | Grupos e margem de lucro |
+| `GET /api/analises/vendas-por-categoria/planilha` | Planilha (CSV) com os dados do gráfico |
+
+As rotas de gestão exigem o cabeçalho `X-Perfil: ADMINISTRADOR` ou
+`X-Perfil: GERENTE_VENDAS`; o cliente recebe **403**.
 
 ## Produto: jogo no lugar de livro
 

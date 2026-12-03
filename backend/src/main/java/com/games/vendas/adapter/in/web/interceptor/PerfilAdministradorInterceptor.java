@@ -11,7 +11,8 @@ import org.springframework.web.servlet.HandlerInterceptor;
 /**
  * Restringe ao perfil administrador as rotas marcadas com {@link SomenteAdministrador}: a análise de vendas,
  * o treinamento da IA e as ações da gestão de vendas (despacho, entrega, trocas, cupons, parâmetros e
- * estoque). O perfil vem do cabeçalho X-Perfil, pois o sistema não tem login.
+ * estoque, cadastro de jogos). O gerente de vendas tem o mesmo acesso. O perfil vem do cabeçalho X-Perfil,
+ * pois o sistema não tem login.
  */
 @Component
 public class PerfilAdministradorInterceptor implements HandlerInterceptor {
@@ -22,7 +23,7 @@ public class PerfilAdministradorInterceptor implements HandlerInterceptor {
             return true;
         }
         String perfil = request.getHeader(PerfilUsuario.CABECALHO);
-        if (!PerfilUsuario.ADMINISTRADOR.name().equalsIgnoreCase(perfil)) {
+        if (!PerfilUsuario.administrativo(perfil)) {
             throw new AcessoNegadoException("Recurso restrito ao perfil administrador.");
         }
         return true;

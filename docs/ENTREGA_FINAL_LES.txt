@@ -30,11 +30,11 @@ DVP — Documento de Visão do Projeto, versão 2.0 (atualizado com o que foi co
 https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FFabricio1317%2FProjeto_LES%2Fmaster%2Fdocs%2FDVP_Nexus_v2.docx
   baixar o arquivo: https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/DVP_Nexus_v2.docx
 
-Documento de casos de uso (CDU01 a CDU09):
+Documento de casos de uso (CDU01 a CDU11):
 https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FFabricio1317%2FProjeto_LES%2Fmaster%2Fdocs%2FCasos_de_Uso_Nexus.docx
   baixar o arquivo: https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Casos_de_Uso_Nexus.docx
 
-Casos de teste (Plano de Testes 2.0: CT001 a CT055, matriz de rastreabilidade e resultados):
+Casos de teste (Plano de Testes 2.0: CT001 a CT067, matriz de rastreabilidade e resultados):
 https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FFabricio1317%2FProjeto_LES%2Fmaster%2Fdocs%2FCasos_de_Teste_Nexus.docx
   baixar o arquivo: https://github.com/Fabricio1317/Projeto_LES/raw/master/docs/Casos_de_Teste_Nexus.docx
 
@@ -79,19 +79,22 @@ Tudo fica em um único repositório. Estrutura da raiz:
 
 Projeto_LES/
 |-- docs/                          Documentação da entrega final
-|   |-- Nexus_Apresentacao_Final.pptx   PPT: descrição do e-commerce, as 25 telas do
-|   |                                   sistema (uma por slide), tecnologias planejadas x
-|   |                                   utilizadas (com o motivo de cada mudança),
-|   |                                   checklist de todos os RF, RNF e RN do DRS,
-|   |                                   cenários de testes automatizados em bullets e
-|   |                                   resumo do DVP, dos casos de uso, dos casos de
-|   |                                   teste e da estimativa
+|   |-- Nexus_Apresentacao_Final.pptx   PPT (95 slides): descrição do e-commerce, os
+|   |                                   protótipos comparados com as telas entregues, as
+|   |                                   38 telas do sistema (uma por slide), tecnologias
+|   |                                   planejadas x utilizadas (com o motivo de cada
+|   |                                   mudança), o kanban da atividade com os 185 cartões
+|   |                                   na situação final, checklist de todos os RF, RNF
+|   |                                   e RN do DRS, cenários de testes automatizados em
+|   |                                   bullets, prints da execução de cada suíte de
+|   |                                   testes e resumo do DVP, dos casos de uso, dos
+|   |                                   casos de teste e da estimativa
 |   |-- DVP_Nexus_v2.docx               DVP 2.0: visão, arquitetura, tecnologias, modelo de
 |   |                                   domínio, DER, implantação, checklist e mudanças em
 |   |                                   relação à versão 1.0
-|   |-- Casos_de_Uso_Nexus.docx         9 casos de uso com fluxo principal, fluxos
+|   |-- Casos_de_Uso_Nexus.docx         11 casos de uso com fluxo principal, fluxos
 |   |                                   alternativos, exceções, regras e matriz de requisitos
-|   |-- Casos_de_Teste_Nexus.docx       55 casos de teste, cada um com os requisitos que
+|   |-- Casos_de_Teste_Nexus.docx       67 casos de teste, cada um com os requisitos que
 |   |                                   verifica; matriz requisito x caso de teste;
 |   |                                   resultado da execução; mapeamento dos testes
 |   |                                   automatizados (Anexo A)
@@ -105,9 +108,10 @@ Projeto_LES/
 |   |-- src/main/resources/application.properties.example
 |   |                              modelo de configuração, sem senhas nem chaves reais
 |   `-- src/test/java/             testes unitários (JUnit)
-|-- cypress/e2e/                   testes automatizados de interface (5 suítes)
-|-- banco-de-dados/                01_criacao_tabelas.sql (21 tabelas) e
-|                                  02_carga_dados.sql (clientes, jogos, cupons e pedidos
+|-- cypress/e2e/                   testes automatizados de interface (6 suítes)
+|-- banco-de-dados/                01_criacao_tabelas.sql (25 tabelas) e
+|                                  02_carga_dados.sql (clientes, jogos, grupos de
+|                                  precificação, cupons, parâmetros e pedidos
 |                                  de nov/2025 a nov/2026, que geram o gráfico do período
 |                                  de 10/11/2025 a 15/03/2026)
 |-- ia-local/                      scripts do ajuste fino da IA e do instalador do modelo
@@ -123,13 +127,21 @@ Tecnologias: Java 21, Spring Boot 3.3.4, Maven, PostgreSQL 18, HTML/CSS/JavaScri
 gráfico em SVG próprio, IA local Qwen2.5 1.5B no Ollama com ajuste fino LoRA,
 Cypress 13.17 e JUnit 5 com Mockito.
 
-Checklist do DRS (84 itens): 60 implementados, 7 parciais e 17 não implementados,
-cada parcial e não implementado com o motivo registrado no PPT e no DVP.
+Checklist do DRS (84 itens): 84 implementados. Entraram na entrega final o cadastro,
+a consulta, a alteração, a inativação e a ativação de jogos (com inativação
+automática), a precificação por grupo com margem de lucro e autorização do gerente
+de vendas, a entrada em estoque com fornecedor, custo e data, e a exportação dos
+dados do gráfico em planilha.
 
-Testes automatizados: 140 (125 de interface em Cypress e 15 unitários em JUnit).
-Última execução completa, em 02/12/2026: 140 aprovados e 0 falhas. Um teste do
-cadastro de clientes falhou uma vez por tempo e passou ao rodar a suíte de novo,
-sem mudança no código (detalhes na seção 12 dos casos de teste).
+Testes automatizados: 191 (152 de interface em Cypress, em 6 suítes, e 39 unitários
+em JUnit). Última execução completa, em 03/12/2026: 191 aprovados e 0 falhas. Na
+primeira rodada desse dia, um teste da loja falhou porque os recomendados apareciam
+antes do catálogo carregar; o defeito (D07) foi corrigido e a suíte inteira passou
+(detalhes na seção 12 dos casos de teste e nos prints do PPT).
+
+Kanban: os 185 cartões da atividade estão no PPT na situação final (171 feitos,
+9 em andamento e 5 a fazer: login com JWT, tela de login, pipeline CI/CD, Docker e
+monitoramento em produção).
 
 Para subir o sistema: siga o INSTALACAO.md na ordem (ferramentas, banco pelos
 scripts, configuração em application.properties a partir do arquivo de exemplo,

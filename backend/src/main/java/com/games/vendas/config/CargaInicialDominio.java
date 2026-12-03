@@ -22,7 +22,8 @@ import java.util.Set;
 
 /**
  * RNF0013 — carga dos registros de domínio necessários para o sistema
- * funcionar na implantação: parâmetros, catálogo inicial de jogos e cupons
+ * funcionar na implantação: parâmetros, catálogo inicial de jogos (com o cadastro
+ * completo, os grupos de precificação e a entrada inicial de estoque) e cupons
  * promocionais. Só insere o que ainda não existe, então é seguro a cada subida.
  */
 @Component
@@ -237,12 +238,14 @@ public class CargaInicialDominio implements ApplicationRunner {
     private final ParametroSistemaRepository parametroRepository;
     private final JogoRepository jogoRepository;
     private final CupomRepository cupomRepository;
+    private final CompletarCadastroJogos completarCadastro;
 
     public CargaInicialDominio(ParametroSistemaRepository parametroRepository, JogoRepository jogoRepository,
-                               CupomRepository cupomRepository) {
+                               CupomRepository cupomRepository, CompletarCadastroJogos completarCadastro) {
         this.parametroRepository = parametroRepository;
         this.jogoRepository = jogoRepository;
         this.cupomRepository = cupomRepository;
+        this.completarCadastro = completarCadastro;
     }
 
     @Override
@@ -392,6 +395,7 @@ public class CargaInicialDominio implements ApplicationRunner {
                 jogoRepository.save(j);
             }
         });
+        completarCadastro.executar();
 
         cupom("PROMO10", "10.00", LocalDate.now().plusYears(1));
         cupom("PROMO20", "20.00", LocalDate.now().plusYears(1));

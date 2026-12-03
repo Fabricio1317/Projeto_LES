@@ -24,6 +24,7 @@
     <button class="tab-btn" data-tab="tab-consulta" data-cy="nav-consulta">Consultar</button>
     <button class="tab-btn" data-tab="tab-loja" data-cy="nav-loja">Loja</button>
     <button class="tab-btn" data-tab="tab-vendas" data-cy="nav-vendas" hidden>Gestão de vendas</button>
+    <button class="tab-btn" data-tab="tab-jogos" data-cy="nav-jogos" hidden>Jogos</button>
     <button class="tab-btn" data-tab="tab-auditoria" data-cy="nav-auditoria">Auditoria</button>
     <button class="tab-btn" data-tab="tab-analise" data-cy="nav-analise" hidden>Análise de vendas</button>
     <button class="tab-btn" data-tab="tab-assistente" data-cy="nav-assistente">Assistente IA</button>
@@ -34,6 +35,7 @@
     <select id="perfil-usuario" data-cy="perfil-usuario">
       <option value="CLIENTE">Cliente</option>
       <option value="ADMINISTRADOR">Administrador</option>
+      <option value="GERENTE_VENDAS">Gerente de vendas</option>
     </select>
   </label>
 </header>
@@ -206,10 +208,29 @@
         <ul id="lista-notificacoes" data-cy="lista-notificacoes"></ul>
       </div>
 
+      <!-- Recomendações personalizadas: preferências do perfil, compras do cliente e jogos mais vendidos -->
+      <div id="loja-recomendados" class="recomendados" data-cy="loja-recomendados" hidden>
+        <h3>Recomendados para você</h3>
+        <div id="lista-recomendados" class="recomendados-lista" data-cy="lista-recomendados"></div>
+      </div>
+
       <h3>Catálogo</h3>
+      <form id="form-busca-catalogo" class="filtros filtros-catalogo" data-cy="form-busca-catalogo" autocomplete="off">
+        <label>Buscar
+          <input type="search" id="loja-busca" data-cy="loja-busca" placeholder="Título, desenvolvedora ou distribuidora">
+        </label>
+        <label>Categoria
+          <select id="loja-filtro-categoria" data-cy="loja-filtro-categoria"><option value="">Todas</option></select>
+        </label>
+        <label>Plataforma
+          <select id="loja-filtro-plataforma" data-cy="loja-filtro-plataforma"><option value="">Todas</option></select>
+        </label>
+        <button type="reset" class="btn-secondary" data-cy="btn-limpar-busca-catalogo">Limpar</button>
+        <span class="total-catalogo" data-cy="loja-total-catalogo"></span>
+      </form>
       <table class="tabela-clientes" data-cy="tabela-catalogo">
         <thead>
-          <tr><th>Título</th><th>Plataforma</th><th>Gênero</th><th>Classificação</th><th>Preço</th><th>Disponível</th><th>Quantidade</th><th class="col-acoes">Ações</th></tr>
+          <tr><th>Título</th><th>Plataforma</th><th>Categorias</th><th>Classificação</th><th>Preço</th><th>Disponível</th><th>Quantidade</th><th class="col-acoes">Ações</th></tr>
         </thead>
         <tbody id="tbody-catalogo" data-cy="tbody-catalogo"></tbody>
       </table>
@@ -386,6 +407,100 @@
     </div>
   </section>
 
+  <!-- ===================== JOGOS (RF0011–RF0016 / RF0051 / RF0052) — administrador e gerente de vendas ===================== -->
+  <section id="tab-jogos" class="tab-content" hidden>
+    <h2>Gestão de jogos</h2>
+    <p class="hint">Cadastro completo do jogo (RN0011), preço formado pelo custo e pelo grupo de precificação (RN0013), entrada em estoque (RF0051) e ativação/inativação com justificativa (RF0012 / RF0016).</p>
+
+    <!-- RF0015 — consulta com filtros isolados ou combinados -->
+    <form id="form-filtro-jogos" class="filtros" data-cy="form-filtro-jogos">
+      <label>Título
+        <input type="text" name="titulo" data-cy="filtro-jogo-titulo">
+      </label>
+      <label>Categoria
+        <select name="categoria" data-cy="filtro-jogo-categoria"><option value="">Todas</option></select>
+      </label>
+      <label>Plataforma
+        <select name="plataforma" data-cy="filtro-jogo-plataforma"><option value="">Todas</option></select>
+      </label>
+      <label>Situação
+        <select name="situacao" data-cy="filtro-jogo-situacao">
+          <option value="">Todas</option>
+          <option value="ATIVO">Ativo</option>
+          <option value="INATIVO">Inativo</option>
+        </select>
+      </label>
+      <button type="submit" class="btn-secondary" data-cy="btn-filtrar-jogos">Filtrar</button>
+      <button type="button" class="btn-primary" data-cy="btn-novo-jogo" id="btn-novo-jogo">+ Novo jogo</button>
+      <details class="mais-filtros" data-cy="mais-filtros-jogos">
+        <summary>Mais filtros</summary>
+        <div class="filtros">
+          <label>Código do jogo
+            <input type="text" name="codigo" data-cy="filtro-jogo-codigo" placeholder="JOG-000001">
+          </label>
+          <label>Desenvolvedora
+            <input type="text" name="desenvolvedora" data-cy="filtro-jogo-desenvolvedora">
+          </label>
+          <label>Distribuidora
+            <input type="text" name="distribuidora" data-cy="filtro-jogo-distribuidora">
+          </label>
+          <label>Edição
+            <input type="text" name="edicao" data-cy="filtro-jogo-edicao">
+          </label>
+          <label>Ano
+            <input type="number" name="ano" min="1970" max="2100" data-cy="filtro-jogo-ano">
+          </label>
+          <label>Classificação
+            <select name="classificacaoIndicativa" data-cy="filtro-jogo-classificacao">
+              <option value="">Todas</option>
+              <option>L</option><option>10</option><option>12</option><option>14</option><option>16</option><option>18</option>
+            </select>
+          </label>
+          <label>Grupo de precificação
+            <select name="grupoPrecificacaoId" data-cy="filtro-jogo-grupo"><option value="">Todos</option></select>
+          </label>
+          <label>Código do produto
+            <input type="text" name="codigoProduto" data-cy="filtro-jogo-codigo-produto">
+          </label>
+          <label>Código de barras
+            <input type="text" name="codigoBarras" data-cy="filtro-jogo-codigo-barras">
+          </label>
+          <button type="button" class="btn-secondary" data-cy="btn-limpar-filtros-jogos" id="btn-limpar-filtros-jogos">Limpar filtros</button>
+        </div>
+      </details>
+    </form>
+    <p class="hint" data-cy="jogos-total" id="jogos-total"></p>
+    <table class="tabela-clientes" data-cy="tabela-jogos">
+      <thead>
+        <tr><th>Código</th><th>Título</th><th>Plataforma</th><th>Categorias</th><th>Class.</th><th>Grupo</th><th>Preço</th><th>Estoque</th><th>Situação</th><th class="col-acoes">Ações</th></tr>
+      </thead>
+      <tbody id="tbody-jogos" data-cy="tbody-jogos"></tbody>
+    </table>
+
+    <!-- RN0012 / RN0013 — grupos de precificação -->
+    <h3>Grupos de precificação</h3>
+    <p class="hint">Preço de venda = maior valor de custo × (1 + margem). Alterar a margem vale para os próximos cálculos (cadastro e entradas em estoque); os preços atuais não mudam sozinhos.</p>
+    <table class="tabela-clientes" data-cy="tabela-grupos">
+      <thead><tr><th>Grupo</th><th>Descrição</th><th>Margem de lucro (%)</th><th class="col-acoes">Salvar</th></tr></thead>
+      <tbody id="tbody-grupos" data-cy="tbody-grupos"></tbody>
+    </table>
+
+    <!-- RF0013 / RN0016 — inativação automática -->
+    <h3>Inativação automática</h3>
+    <p class="hint">Todos os dias às 3h o sistema inativa os jogos ativos <strong>sem estoque</strong> cujas vendas (compras APROVADA, EM TRANSPORTE ou ENTREGUE) no período ficaram abaixo do valor mínimo. A categoria registrada é FORA DE MERCADO.</p>
+    <form id="form-inativacao-automatica" class="filtros" data-cy="form-inativacao-automatica" novalidate>
+      <label>Valor mínimo de vendas (R$)
+        <input type="text" name="valorMinimo" data-cy="param-inativacao-valor" required>
+      </label>
+      <label>Período analisado (dias)
+        <input type="number" min="1" name="periodoDias" data-cy="param-inativacao-dias" required>
+      </label>
+      <button type="submit" class="btn-secondary" data-cy="btn-salvar-param-inativacao">Salvar parâmetros</button>
+      <button type="button" class="btn-primary" data-cy="btn-executar-inativacao" id="btn-executar-inativacao">Executar agora</button>
+    </form>
+    <div id="resultado-inativacao" class="painel-resultado" data-cy="resultado-inativacao" hidden></div>
+  </section>
+
   <!-- ===================== GESTÃO DE VENDAS (administrador) ===================== -->
   <section id="tab-vendas" class="tab-content" hidden>
     <h2>Gestão de vendas</h2>
@@ -485,7 +600,7 @@
   <!-- ===================== ANÁLISE DE VENDAS (RF0055 / RNF0043) — administrador ===================== -->
   <section id="tab-analise" class="tab-content" hidden>
     <h2>Análise de vendas por categoria</h2>
-    <p class="hint">Valor total vendido (preço × quantidade dos itens) em compras <strong>ENTREGUE</strong>, agrupado pelo mês da compra. Compare até 8 categorias em um período de 1 a 24 meses.</p>
+    <p class="hint">Valor total vendido (preço × quantidade dos itens), agrupado pelo mês da compra. Compare até 8 categorias em um período de 1 a 24 meses. Por padrão entram só as compras <strong>ENTREGUE</strong>; o critério da RN0074 soma também as compras APROVADA e EM TRANSPORTE.</p>
 
     <div id="analise-acesso-negado" class="mensagem erro" data-cy="analise-acesso-negado" hidden>
       Acesso restrito ao perfil administrador.
@@ -499,6 +614,12 @@
         <label>Data de fim
           <input type="date" name="fim" data-cy="analise-fim" required>
         </label>
+        <label>Status considerados
+          <select name="criterio" data-cy="analise-criterio">
+            <option value="SOMENTE_ENTREGUE">Somente ENTREGUE</option>
+            <option value="RN0074">APROVADA, EM TRANSPORTE e ENTREGUE (RN0074)</option>
+          </select>
+        </label>
         <button type="submit" class="btn-primary" data-cy="btn-consultar-analise">Consultar</button>
       </div>
       <fieldset class="analise-categorias">
@@ -510,11 +631,14 @@
     <div id="analise-resultado" class="analise-resultado" data-cy="analise-resultado" hidden>
       <div class="analise-topo">
         <span id="analise-tempo" class="hint" data-cy="analise-tempo-resposta"></span>
+        <span id="analise-criterio-usado" class="hint" data-cy="analise-criterio-usado"></span>
+        <!-- RF0058 — exportação dos dados do gráfico em planilha -->
+        <button type="button" class="btn-secondary btn-sm" id="btn-exportar-analise" data-cy="btn-exportar-analise">Exportar planilha</button>
       </div>
       <div id="analise-grafico" class="analise-grafico" data-cy="analise-grafico"></div>
       <!-- RNF0045 — legenda na parte inferior do gráfico -->
       <ul id="analise-legenda" class="analise-legenda" data-cy="analise-legenda"></ul>
-      <p id="analise-vazio" class="hint" data-cy="analise-vazio" hidden>Nenhuma venda ENTREGUE dessas categorias no período.</p>
+      <p id="analise-vazio" class="hint" data-cy="analise-vazio" hidden>Nenhuma venda dessas categorias no período com os status considerados.</p>
       <details class="analise-tabela" data-cy="analise-detalhes-tabela">
         <summary>Ver os valores em tabela</summary>
         <table class="tabela-clientes" data-cy="tabela-analise">
@@ -660,6 +784,184 @@
       <tbody id="tbody-auditoria" data-cy="tbody-auditoria"></tbody>
     </table>
   </section>
+
+  <!-- ===================== DETALHES DO JOGO (loja) - modal ===================== -->
+  <div id="modal-detalhes-jogo" class="modal" hidden data-cy="modal-detalhes-jogo">
+    <div class="modal-box modal-largo">
+      <h2>Detalhes do jogo</h2>
+      <div id="detalhes-jogo-conteudo" class="detalhes-jogo" data-cy="detalhes-jogo-conteudo"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-fechar-detalhes-jogo" data-cy="btn-fechar-detalhes-jogo">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== JOGO: CADASTRO / ALTERAÇÃO (RF0011 / RF0014 / RN0011 / RN0013 / RN0014) - modal ===================== -->
+  <div id="modal-jogo" class="modal" hidden data-cy="modal-jogo">
+    <div class="modal-box modal-largo">
+      <h2 id="modal-jogo-titulo" data-cy="modal-jogo-titulo">Novo jogo</h2>
+      <p class="hint" id="modal-jogo-codigo" data-cy="modal-jogo-codigo"></p>
+      <form id="form-jogo" data-cy="form-jogo" novalidate>
+        <input type="hidden" name="id">
+        <fieldset>
+          <legend>Identificação</legend>
+          <div class="grid">
+            <label>Título
+              <input type="text" name="titulo" data-cy="jogo-titulo" maxlength="200">
+            </label>
+            <label>Plataforma
+              <input type="text" name="plataforma" data-cy="jogo-plataforma" list="lista-plataformas">
+            </label>
+            <label>Edição
+              <input type="text" name="edicao" data-cy="jogo-edicao" placeholder="Standard, Deluxe...">
+            </label>
+            <label>Ano
+              <input type="number" name="ano" min="1970" max="2100" data-cy="jogo-ano">
+            </label>
+            <label>Desenvolvedora (autor)
+              <input type="text" name="desenvolvedora" data-cy="jogo-desenvolvedora">
+            </label>
+            <label>Distribuidora (editora)
+              <input type="text" name="distribuidora" data-cy="jogo-distribuidora">
+            </label>
+            <label>Classificação indicativa
+              <select name="classificacaoIndicativa" data-cy="jogo-classificacao">
+                <option value="">Selecione</option>
+                <option>L</option><option>10</option><option>12</option><option>14</option><option>16</option><option>18</option>
+              </select>
+            </label>
+            <label>Código do produto (ISBN)
+              <input type="text" name="codigoProduto" data-cy="jogo-codigo-produto">
+            </label>
+            <label>Código de barras (EAN)
+              <input type="text" name="codigoBarras" data-cy="jogo-codigo-barras" inputmode="numeric">
+            </label>
+            <label>Quantidade de mídias (nº de páginas)
+              <input type="number" name="quantidadeMidias" min="1" data-cy="jogo-quantidade-midias">
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Categorias</legend>
+          <div class="grid">
+            <label>Categoria principal (gênero)
+              <input type="text" name="genero" data-cy="jogo-genero" list="lista-categorias-jogo">
+            </label>
+          </div>
+          <p class="hint">Categorias adicionais — um jogo pode estar em várias categorias (RN0011).</p>
+          <div id="jogo-categorias-adicionais" class="lista-chips" data-cy="jogo-categorias-adicionais"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Sinopse e dimensões da caixa</legend>
+          <label>Sinopse
+            <textarea name="sinopse" rows="3" maxlength="1000" data-cy="jogo-sinopse"></textarea>
+          </label>
+          <div class="grid">
+            <label>Altura (cm)
+              <input type="text" name="alturaCm" data-cy="jogo-altura">
+            </label>
+            <label>Largura (cm)
+              <input type="text" name="larguraCm" data-cy="jogo-largura">
+            </label>
+            <label>Profundidade (cm)
+              <input type="text" name="profundidadeCm" data-cy="jogo-profundidade">
+            </label>
+            <label>Peso (kg)
+              <input type="text" name="pesoKg" data-cy="jogo-peso">
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Precificação</legend>
+          <div class="grid">
+            <label>Grupo de precificação
+              <select name="grupoPrecificacaoId" data-cy="jogo-grupo"><option value="">Selecione</option></select>
+            </label>
+            <label data-modo="cadastro">Valor de custo (R$)
+              <input type="text" name="valorCusto" data-cy="jogo-valor-custo">
+            </label>
+            <label data-modo="alteracao">Preço de venda (R$)
+              <input type="text" name="preco" data-cy="jogo-preco">
+            </label>
+          </div>
+          <p class="hint" id="jogo-preco-calculado" data-cy="jogo-preco-calculado"></p>
+          <label data-modo="alteracao" id="campo-justificativa-preco">Justificativa do gerente de vendas (preço abaixo da margem — RN0014)
+            <input type="text" name="justificativaPreco" data-cy="jogo-justificativa-preco">
+          </label>
+        </fieldset>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-cy="btn-fechar-jogo" id="btn-fechar-jogo">Cancelar</button>
+          <button type="submit" class="btn-primary" data-cy="btn-salvar-jogo">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <datalist id="lista-plataformas"></datalist>
+  <datalist id="lista-categorias-jogo"></datalist>
+
+  <!-- ===================== JOGO: INATIVAR / ATIVAR (RF0012 / RF0016 / RN0015 / RN0017) - modal ===================== -->
+  <div id="modal-situacao-jogo" class="modal" hidden data-cy="modal-situacao-jogo">
+    <div class="modal-box">
+      <h2 id="situacao-jogo-titulo" data-cy="situacao-jogo-titulo">Inativar jogo</h2>
+      <p class="hint" id="situacao-jogo-nome" data-cy="situacao-jogo-nome"></p>
+      <form id="form-situacao-jogo" data-cy="form-situacao-jogo" novalidate>
+        <input type="hidden" name="id">
+        <input type="hidden" name="acao">
+        <div class="grid">
+          <label>Categoria
+            <select name="categoria" data-cy="situacao-categoria"></select>
+          </label>
+        </div>
+        <label>Justificativa
+          <textarea name="justificativa" rows="3" maxlength="500" data-cy="situacao-justificativa"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-cy="btn-fechar-situacao" id="btn-fechar-situacao">Cancelar</button>
+          <button type="submit" class="btn-primary" data-cy="btn-confirmar-situacao" id="btn-confirmar-situacao">Confirmar</button>
+        </div>
+      </form>
+      <h3>Histórico de ativação e inativação</h3>
+      <table class="tabela-clientes" data-cy="tabela-situacoes">
+        <thead><tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Justificativa</th></tr></thead>
+        <tbody id="tbody-situacoes" data-cy="tbody-situacoes"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================== JOGO: ENTRADA EM ESTOQUE (RF0051 / RF0052 / RN0050 / RN0051 / RN0061 / RN0062 / RNF0064) - modal ===================== -->
+  <div id="modal-entrada" class="modal" hidden data-cy="modal-entrada">
+    <div class="modal-box">
+      <h2>Entrada em estoque</h2>
+      <p class="hint" id="entrada-jogo-nome" data-cy="entrada-jogo-nome"></p>
+      <form id="form-entrada" data-cy="form-entrada" novalidate>
+        <input type="hidden" name="id">
+        <div class="grid">
+          <label>Quantidade
+            <input type="number" name="quantidade" data-cy="entrada-quantidade">
+          </label>
+          <label>Valor de custo unitário (R$)
+            <input type="text" name="valorCusto" data-cy="entrada-valor-custo">
+          </label>
+          <label>Fornecedor
+            <input type="text" name="fornecedor" data-cy="entrada-fornecedor">
+          </label>
+          <label>Data de entrada
+            <input type="date" name="dataEntrada" data-cy="entrada-data">
+          </label>
+        </div>
+        <p class="hint">O preço de venda é recalculado quando o custo da entrada é maior que o maior custo já registrado (RF0052).</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-cy="btn-fechar-entrada" id="btn-fechar-entrada">Fechar</button>
+          <button type="submit" class="btn-primary" data-cy="btn-registrar-entrada">Registrar entrada</button>
+        </div>
+      </form>
+      <h3>Entradas registradas</h3>
+      <table class="tabela-clientes" data-cy="tabela-entradas">
+        <thead><tr><th>Data</th><th>Qtd.</th><th>Custo unit.</th><th>Fornecedor</th><th>Preço de venda</th></tr></thead>
+        <tbody id="tbody-entradas" data-cy="tbody-entradas"></tbody>
+      </table>
+    </div>
+  </div>
 
   <!-- ===================== ALTERAR (RF0022) - modal ===================== -->
   <div id="modal-alterar" class="modal" hidden data-cy="modal-alterar">
@@ -932,10 +1234,16 @@
 
 </main>
 
+<footer class="rodape" data-cy="rodape">
+  <span><strong>Nexus</strong> · e-commerce de jogos em mídia física</span>
+  <span>Laboratório de Engenharia de Software · 2º semestre de 2026</span>
+</footer>
+
 <script src="js/api-client.js"></script>
 <script src="js/cliente.js"></script>
 <script src="js/loja.js"></script>
 <script src="js/gestao-vendas.js"></script>
+<script src="js/jogos.js"></script>
 <script src="js/analise-vendas.js"></script>
 <script src="js/assistente-ia.js"></script>
 </body>

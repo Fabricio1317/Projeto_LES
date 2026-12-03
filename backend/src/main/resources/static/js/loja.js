@@ -12,6 +12,7 @@ const loja = {
   pedidos: [],
   trocas: [],
   pedidoTroca: null,
+  catalogo: new Map(),
 };
 
 function el(id) {
@@ -61,7 +62,8 @@ async function carregarLoja() {
   el("loja-conteudo").hidden = !loja.clienteId;
   if (!loja.clienteId) return;
   await carregarCarrinho();
-  await Promise.all([carregarCatalogo(), carregarAreaDoCliente()]);
+  // os recomendados esperam o catálogo para mostrar só jogos que estão à venda na Loja
+  await Promise.all([carregarCatalogo().then(carregarRecomendados), carregarAreaDoCliente()]);
 }
 
 // --------------------- catálogo ---------------------
@@ -74,15 +76,16 @@ async function carregarCatalogo() {
     const noCarrinho = {};
     (loja.carrinho ? loja.carrinho.itens : []).forEach((i) => { noCarrinho[i.jogoId] = i.quantidade; });
     tbody.innerHTML = "";
+    loja.catalogo = new Map(jogos.map((j) => [j.id, j]));
     jogos.forEach((j) => {
       const disponivel = Math.max(0, j.disponivel - (noCarrinho[j.id] || 0));
       const tr = document.createElement("tr");
       tr.dataset.cy = "linha-jogo";
       tr.dataset.jogoId = j.id;
       tr.innerHTML = `
-        <td>${escaparHtml(j.titulo)}</td>
+        <td><button type="button" class="link-jogo" data-cy="btn-detalhes-jogo" data-id="${j.id}" title="Ver detalhes do jogo">${escaparHtml(j.titulo)}</button></td>
         <td>${chipPlataforma(j.plataforma)}</td>
-        <td>${escaparHtml(j.genero)}</td>
+        <td>${escaparHtml(j.categorias.join(" · "))}</td>
         <td>${seloClassificacao(j.classificacaoIndicativa)}</td>
         <td class="preco">${formatarMoeda(j.preco)}</td>
         <td data-cy="disponivel-jogo">${disponivel}</td>
@@ -90,6 +93,8 @@ async function carregarCatalogo() {
         <td class="acoes">${iconBtn({ icon: "carrinho", titulo: "Adicionar ao carrinho", dataCy: "btn-adicionar-carrinho", id: j.id })}</td>`;
       tbody.appendChild(tr);
     });
+    preencherFiltrosDoCatalogo(jogos);
+    aplicarBuscaNoCatalogo();
   } catch (erro) {
     mostrarMensagem(mensagemDeErro(erro), "erro");
   } finally {
@@ -97,13 +102,136 @@ async function carregarCatalogo() {
   }
 }
 
+// --------------------- busca e filtros do catálogo ---------------------
+function normalizarBusca(texto) {
+  return String(texto || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+}
+
+function preencherOpcoes(select, valores) {
+  const atual = select.value;
+  select.innerHTML = '<option value="">Todas</option>' +
+    valores.map((v) => `<option value="${escaparHtml(v)}">${escaparHtml(v)}</option>`).join("");
+  if (valores.includes(atual)) select.value = atual;
+}
+
+function preencherFiltrosDoCatalogo(jogos) {
+  const ordenar = (lista) => [...new Set(lista)].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  preencherOpcoes(el("loja-filtro-categoria"), ordenar(jogos.flatMap((j) => j.categorias)));
+  preencherOpcoes(el("loja-filtro-plataforma"), ordenar(jogos.map((j) => j.plataforma)));
+}
+
+// filtros combinados: o texto procura no título, na desenvolvedora e na distribuidora
+function aplicarBuscaNoCatalogo() {
+  const termo = normalizarBusca(el("loja-busca").value);
+  const categoria = el("loja-filtro-categoria").value;
+  const plataforma = el("loja-filtro-plataforma").value;
+  let visiveis = 0;
+  el("tbody-catalogo").querySelectorAll("tr[data-cy=linha-jogo]").forEach((tr) => {
+    const j = loja.catalogo.get(Number(tr.dataset.jogoId));
+    const texto = normalizarBusca(`${j.titulo} ${j.desenvolvedora || ""} ${j.distribuidora || ""}`);
+    const mostra = (!termo || texto.includes(termo))
+      && (!categoria || j.categorias.includes(categoria))
+      && (!plataforma || j.plataforma === plataforma);
+    tr.hidden = !mostra;
+    if (mostra) visiveis++;
+  });
+  const total = loja.catalogo.size;
+  el("form-busca-catalogo").querySelector("[data-cy=loja-total-catalogo]").textContent =
+    visiveis === total ? `${total} jogos` : `${visiveis} de ${total} jogos`;
+}
+
+el("loja-busca").addEventListener("input", aplicarBuscaNoCatalogo);
+el("loja-filtro-categoria").addEventListener("change", aplicarBuscaNoCatalogo);
+el("loja-filtro-plataforma").addEventListener("change", aplicarBuscaNoCatalogo);
+el("form-busca-catalogo").addEventListener("submit", (ev) => ev.preventDefault());
+el("form-busca-catalogo").addEventListener("reset", () => setTimeout(aplicarBuscaNoCatalogo));
+
+// --------------------- recomendados para você ---------------------
+async function carregarRecomendados() {
+  const caixa = el("loja-recomendados");
+  const lista = el("lista-recomendados");
+  lista.dataset.pronto = "false";
+  try {
+    const recomendados = (await AssistenteApi.recomendacoes(loja.clienteId, 8))
+      .filter((r) => loja.catalogo.has(r.jogoId)).slice(0, 4);
+    lista.innerHTML = recomendados.map((r) => `
+      <article class="card-recomendado" data-cy="card-recomendado" data-jogo-id="${r.jogoId}">
+        <div>${chipPlataforma(r.plataforma)} <span class="recomendado-genero">${escaparHtml(r.genero)}</span></div>
+        <strong data-cy="recomendado-titulo">${escaparHtml(r.titulo)}</strong>
+        <span class="recomendado-motivo" data-cy="recomendado-motivo">${escaparHtml((r.motivos || [])[0] || "")}</span>
+        <div class="recomendado-rodape">
+          <span class="preco" data-cy="recomendado-preco">${formatarMoeda(r.preco)}</span>
+          <button type="button" class="btn-secondary btn-sm" data-cy="btn-recomendado-detalhes" data-id="${r.jogoId}">Ver detalhes</button>
+        </div>
+      </article>`).join("");
+    caixa.hidden = recomendados.length === 0;
+  } catch (erro) {
+    caixa.hidden = true;
+  } finally {
+    lista.dataset.pronto = "true";
+  }
+}
+
+el("lista-recomendados").addEventListener("click", (ev) => {
+  const btn = ev.target.closest("button[data-cy=btn-recomendado-detalhes]");
+  if (btn) abrirDetalhesDoJogo(Number(btn.dataset.id));
+});
+
 el("tbody-catalogo").addEventListener("click", async (ev) => {
+  const detalhes = ev.target.closest("button[data-cy=btn-detalhes-jogo]");
+  if (detalhes) {
+    abrirDetalhesDoJogo(Number(detalhes.dataset.id));
+    return;
+  }
   const btn = ev.target.closest("button[data-cy=btn-adicionar-carrinho]");
   if (!btn) return;
   const quantidade = parseInt(btn.closest("tr").querySelector("[data-cy=qtd-jogo]").value, 10);
   await executarNoCarrinho(() => CarrinhoApi.adicionar(loja.clienteId, Number(btn.dataset.id), quantidade),
     "Jogo adicionado ao carrinho.");
 });
+
+// --------------------- detalhes do jogo (RN0011) ---------------------
+function abrirDetalhesDoJogo(id) {
+  const j = loja.catalogo.get(id);
+  if (!j) return;
+  const noCarrinho = (loja.carrinho ? loja.carrinho.itens : []).filter((i) => i.jogoId === id).reduce((t, i) => t + i.quantidade, 0);
+  const disponivel = Math.max(0, j.disponivel - noCarrinho);
+  const dimensoes = [j.alturaCm, j.larguraCm, j.profundidadeCm].every((v) => v != null)
+    ? `${[j.alturaCm, j.larguraCm, j.profundidadeCm].map((v) => String(v).replace(".", ",")).join(" × ")} cm · ${String(j.pesoKg).replace(".", ",")} kg`
+    : `${String(j.pesoKg).replace(".", ",")} kg`;
+  el("detalhes-jogo-conteudo").innerHTML = `
+    <div class="detalhe-capa">
+      <span class="detalhe-capa-marca" aria-hidden="true"></span>
+      <strong data-cy="detalhes-titulo">${escaparHtml(j.titulo)}</strong>
+      <span>${escaparHtml(j.plataforma)} · ${escaparHtml(j.genero)}</span>
+    </div>
+    <div class="detalhe-info">
+      <div>${chipPlataforma(j.plataforma)} ${seloClassificacao(j.classificacaoIndicativa)}</div>
+      <p class="detalhe-preco" data-cy="detalhes-preco">${formatarMoeda(j.preco)}</p>
+      <p><strong>Desenvolvedora:</strong> ${escaparHtml(j.desenvolvedora)} · <strong>Distribuidora:</strong> ${escaparHtml(j.distribuidora)} · <strong>Ano:</strong> ${j.ano}</p>
+      <p><strong>Edição:</strong> ${escaparHtml(j.edicao || "—")} · <strong>Mídias:</strong> ${j.quantidadeMidias ?? "—"} · <strong>Código:</strong> ${escaparHtml(j.codigo || "—")}</p>
+      <p data-cy="detalhes-categorias"><strong>Categorias:</strong> ${j.categorias.map(escaparHtml).join(" · ")}</p>
+      <p><strong>Código de barras:</strong> ${escaparHtml(j.codigoBarras || "—")} · <strong>Caixa:</strong> ${dimensoes}</p>
+      <p class="detalhe-sinopse" data-cy="detalhes-sinopse">${escaparHtml(j.sinopse || "")}</p>
+      <p><strong>Disponível:</strong> <span data-cy="detalhes-disponivel">${disponivel}</span> unidade(s)</p>
+      <div class="detalhe-compra">
+        <label>Quantidade <input type="number" min="1" value="1" class="input-qtd" data-cy="detalhes-qtd"></label>
+        <button type="button" class="btn-primary" data-cy="btn-detalhes-adicionar" data-id="${j.id}">Adicionar ao carrinho</button>
+      </div>
+    </div>`;
+  el("modal-detalhes-jogo").hidden = false;
+}
+
+el("detalhes-jogo-conteudo").addEventListener("click", async (ev) => {
+  const btn = ev.target.closest("button[data-cy=btn-detalhes-adicionar]");
+  if (!btn) return;
+  const quantidade = parseInt(el("detalhes-jogo-conteudo").querySelector("[data-cy=detalhes-qtd]").value, 10);
+  el("modal-detalhes-jogo").hidden = true;
+  await executarNoCarrinho(() => CarrinhoApi.adicionar(loja.clienteId, Number(btn.dataset.id), quantidade),
+    "Jogo adicionado ao carrinho.");
+});
+
+el("btn-fechar-detalhes-jogo").addEventListener("click", () => { el("modal-detalhes-jogo").hidden = true; });
 
 // --------------------- carrinho ---------------------
 async function carregarCarrinho() {

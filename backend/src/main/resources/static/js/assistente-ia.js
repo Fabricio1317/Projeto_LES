@@ -12,7 +12,7 @@ let timerIa = null;
 
 // --------------------- perfil: qual aba aparece ---------------------
 function assistAplicarPerfil() {
-  const admin = perfilAtual() === "ADMINISTRADOR";
+  const admin = perfilAdministrativo();
   document.querySelector("[data-cy=nav-assistente]").hidden = admin;
   document.querySelector("[data-cy=nav-ia]").hidden = !admin;
   const abertaProibida = (admin && !el("tab-assistente").hidden) || (!admin && !el("tab-ia").hidden);
@@ -219,7 +219,7 @@ el("form-preferencias").addEventListener("submit", async (ev) => {
 // --------------------- treinamento (administrador) ---------------------
 async function iaAbrir() {
   limparMensagem();
-  const admin = perfilAtual() === "ADMINISTRADOR";
+  const admin = perfilAdministrativo();
   el("ia-acesso-negado").hidden = admin;
   el("ia-conteudo").hidden = !admin;
   if (admin) await iaCarregar();

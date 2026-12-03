@@ -19,6 +19,13 @@ function perfilAtual() {
   return campo ? campo.value : "CLIENTE";
 }
 
+// Perfis com acesso às telas administrativas: administrador e gerente de vendas (RN0014).
+function perfilAdministrativo() {
+  return ["ADMINISTRADOR", "GERENTE_VENDAS"].includes(perfilAtual());
+}
+
+const PERFIL_DESCRICAO = { CLIENTE: "cliente", ADMINISTRADOR: "administrador", GERENTE_VENDAS: "gerente de vendas" };
+
 async function apiRequestUrl(url, options = {}) {
   const resp = await fetch(url, {
     headers: { "Content-Type": "application/json", "X-Perfil": perfilAtual() },
@@ -77,6 +84,28 @@ const JogoApi = {
   estoque: () => apiRequestUrl("/api/jogos/estoque"),
   cadastrar: (payload) => apiRequestUrl("/api/jogos", json("POST", payload)),
   ajustarEstoque: (id, estoque) => apiRequestUrl(`/api/jogos/${id}/estoque`, json("PATCH", { estoque })),
+  // RF0011–RF0016 — cadastro completo, consulta, alteração, inativação e ativação (administrador)
+  consultar: (filtros) => {
+    const params = new URLSearchParams();
+    Object.entries(filtros || {}).forEach(([k, v]) => { if (v !== "" && v != null) params.set(k, v); });
+    return apiRequestUrl(`/api/jogos/consulta?${params}`);
+  },
+  detalhar: (id) => apiRequestUrl(`/api/jogos/${id}`),
+  alterar: (id, payload) => apiRequestUrl(`/api/jogos/${id}`, json("PUT", payload)),
+  inativar: (id, categoria, justificativa) => apiRequestUrl(`/api/jogos/${id}/inativar`, json("PATCH", { categoria, justificativa })),
+  ativar: (id, categoria, justificativa) => apiRequestUrl(`/api/jogos/${id}/ativar`, json("PATCH", { categoria, justificativa })),
+  situacoes: (id) => apiRequestUrl(`/api/jogos/${id}/situacoes`),
+  categoriasSituacao: () => apiRequestUrl("/api/jogos/categorias-situacao"),
+  inativacaoAutomatica: () => apiRequestUrl("/api/jogos/inativacao-automatica", { method: "POST" }),
+  // RF0051 / RF0052 — entrada em estoque
+  registrarEntrada: (id, payload) => apiRequestUrl(`/api/jogos/${id}/entradas`, json("POST", payload)),
+  entradas: (id) => apiRequestUrl(`/api/jogos/${id}/entradas`),
+};
+
+// RN0012 / RN0013 — grupos de precificação e margem de lucro
+const GrupoApi = {
+  listar: () => apiRequestUrl("/api/grupos-precificacao"),
+  alterarMargem: (id, margemLucro) => apiRequestUrl(`/api/grupos-precificacao/${id}`, json("PUT", { margemLucro })),
 };
 
 // RF0031 / RF0032 / RF0034
@@ -130,10 +159,27 @@ const ParametroApi = {
 // RF0055 / RNF0043 — análise do histórico de vendas por categoria (somente administrador)
 const AnaliseApi = {
   categorias: () => apiRequestUrl("/api/analises/categorias"),
-  vendasPorCategoria: (inicio, fim, categorias) => {
+  vendasPorCategoria: (inicio, fim, categorias, criterio) => {
     const params = new URLSearchParams({ inicio, fim });
     categorias.forEach((c) => params.append("categorias", c));
+    if (criterio) params.set("criterio", criterio);
     return apiRequestUrl(`/api/analises/vendas-por-categoria?${params}`);
+  },
+  // RF0058 — exportação dos dados do gráfico em planilha (CSV aberto pelo Excel)
+  planilha: async (inicio, fim, categorias, criterio) => {
+    const params = new URLSearchParams({ inicio, fim });
+    categorias.forEach((c) => params.append("categorias", c));
+    if (criterio) params.set("criterio", criterio);
+    const resp = await fetch(`/api/analises/vendas-por-categoria/planilha?${params}`, { headers: { "X-Perfil": perfilAtual() } });
+    if (!resp.ok) {
+      const data = await resp.json().catch(() => null);
+      const erro = new Error((data && data.mensagem) || "Não foi possível exportar a planilha.");
+      erro.codigoRegra = data && data.codigoRegra;
+      erro.detalhes = (data && data.detalhes) || [];
+      throw erro;
+    }
+    const nome = (resp.headers.get("Content-Disposition") || "").match(/filename="?([^";]+)"?/);
+    return { blob: await resp.blob(), nome: nome ? nome[1] : "vendas-por-categoria.csv" };
   },
 };
 
@@ -147,6 +193,9 @@ const AssistenteApi = {
     apiRequestUrl(`/api/clientes/${clienteId}/assistente/mensagens`, json("POST", { conversaId, mensagem })),
   avaliar: (mensagemId, avaliacao) => apiRequestUrl(`/api/assistente/mensagens/${mensagemId}/avaliacao`, json("PUT", { avaliacao })),
   avaliacoes: (clienteId) => apiRequestUrl(`/api/clientes/${clienteId}/assistente/avaliacoes`),
+  // pontuação por preferências, histórico e vendas (sem chamar a IA): usada na seção "Recomendados para você" da Loja
+  recomendacoes: (clienteId, quantidade = 4) =>
+    apiRequestUrl(`/api/clientes/${clienteId}/assistente/recomendacoes?quantidade=${quantidade}`),
 };
 
 // RNF0044 (item 3) — treinamento do modelo (administrador)

@@ -180,7 +180,7 @@ describe("Análise de vendas por categoria — RF0055 / RNF0043 / RNF0011", () =
         const [ano, mes] = meses[i].split("-");
         expect($r.text()).to.eq(`${mes}/${ano}`);
       });
-      cy.get("[data-cy=eixo-y-rotulo]").each(($r) => expect($r.text()).to.match(/^R\$ [\d.]+$/));
+      cy.get("[data-cy=eixo-y-rotulo]").each(($r) => expect($r.text()).to.match(/^R\$\s[\d.]+,\d{2}$/));
 
       // ao passar o mouse, o tooltip mostra o mês e o valor de cada categoria em reais
       cy.get(".captura").trigger("mousemove", "center");

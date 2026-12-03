@@ -686,3 +686,61 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--limao); 
   .assist-layout { grid-template-columns: 1fr; }
   .assist-balao { max-width: 100%; }
 }
+
+/* ---------- gestão de jogos (RF0011–RF0016 / RF0051) ---------- */
+textarea {
+  padding: 9px 11px;
+  font-family: var(--fonte-texto);
+  font-size: 15px;
+  color: var(--texto);
+  background: var(--campo);
+  border: 1px solid var(--borda);
+  border-radius: 0;
+  resize: vertical;
+}
+textarea:focus { outline: none; border-color: var(--limao); box-shadow: 0 0 0 3px var(--limao-fundo); }
+.modal-box.modal-largo { max-width: 980px; }
+.modal-box fieldset { background: var(--painel-2); }
+.mais-filtros { flex-basis: 100%; }
+.mais-filtros summary { cursor: pointer; font-size: 13.5px; color: var(--texto-suave); margin-bottom: 10px; }
+.mais-filtros .filtros { margin-bottom: 0; }
+.lista-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.lista-chips .chip-categoria { display: inline-flex; }
+.tabela-clientes tr.linha-inativa td { color: var(--texto-apagado); }
+.tabela-clientes tr.linha-inativa .preco { opacity: .6; }
+.categorias-jogo { font-size: 13px; color: var(--texto-suave); }
+.categorias-jogo strong { color: var(--texto); font-weight: 500; }
+.painel-resultado { margin-top: 4px; padding: 14px 18px; background: var(--painel); border: 1px solid var(--borda); }
+.painel-resultado ul { margin: 8px 0 0; padding-left: 18px; }
+.preco-calculado strong { color: var(--limao); }
+.input-margem { width: 110px; text-align: right; }
+.selo-auto { margin-left: 6px; font-size: 11px; color: var(--ambar); }
+
+/* ---------- detalhes do jogo (loja) ---------- */
+.link-jogo { padding: 0; font: inherit; color: var(--texto); background: none; border: 0; text-align: left; cursor: pointer; }
+.link-jogo:hover { color: var(--limao); text-decoration: underline; }
+.detalhes-jogo { display: grid; grid-template-columns: 260px 1fr; gap: 24px; }
+.detalhe-capa { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 320px; padding: 18px; background: linear-gradient(160deg, var(--painel-2), var(--campo)); border: 1px solid var(--borda); }
+.detalhe-capa strong { font-family: var(--fonte-hud); font-size: 22px; text-transform: uppercase; color: var(--texto); }
+.detalhe-capa span { font-family: var(--fonte-hud); font-size: 11.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--texto-suave); }
+.detalhe-capa-marca { position: absolute; top: 18px; right: 18px; width: 52px; height: 52px; background: var(--limao); clip-path: polygon(0 0, 100% 0, 100% 60%, 60% 100%, 0 100%); }
+.detalhe-info p { margin: 6px 0; font-size: 14.5px; color: var(--texto-suave); }
+.detalhe-info p strong { color: var(--texto); font-weight: 600; }
+.detalhe-preco { font-family: var(--fonte-hud); font-size: 34px !important; font-weight: 700; color: var(--limao) !important; }
+.detalhe-sinopse { line-height: 1.5; }
+.detalhe-compra { display: flex; align-items: flex-end; gap: 12px; margin-top: 12px; }
+@media (max-width: 760px) { .detalhes-jogo { grid-template-columns: 1fr; } .detalhe-capa { min-height: 160px; } }
+
+/* ---------- Loja: busca no catálogo, recomendados e rodapé ---------- */
+.filtros-catalogo { align-items: flex-end; margin-bottom: 12px; }
+.filtros-catalogo label:first-child { flex: 1 1 280px; }
+.total-catalogo { margin-left: auto; align-self: center; font-family: var(--fonte-hud); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-suave); }
+.recomendados { margin-bottom: 8px; }
+.recomendados-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.card-recomendado { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: var(--painel); border: 1px solid var(--borda); border-top: 3px solid var(--limao); }
+.card-recomendado strong { font-size: 15.5px; color: var(--texto); }
+.recomendado-genero { font-family: var(--fonte-hud); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--texto-suave); }
+.recomendado-motivo { font-size: 13px; color: var(--texto-suave); min-height: 34px; }
+.recomendado-rodape { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; max-width: 1180px; margin: 0 auto; padding: 18px 32px 28px; border-top: 1px solid var(--borda); font-size: 13px; color: var(--texto-suave); }
+.rodape strong { color: var(--limao); font-family: var(--fonte-hud); letter-spacing: .1em; text-transform: uppercase; }

@@ -37,13 +37,43 @@ function criarCartao(clienteId, cartao = CARTAO_VISA) {
   return cy.request("POST", `${API}/clientes/${clienteId}/cartoes`, { ...cartao, preferencial: false }).its("body");
 }
 
-/** Edição física de R$ 50,00 e 0,5 kg: 2 unidades + frete SP (R$ 10,00 + 1 kg × R$ 5,00) = R$ 115,00. O gênero é a categoria. */
+// EAN-13 único por execução (RF0011: o código de barras não se repete entre jogos)
+let sequenciaEan = 0;
+function eanUnico() {
+  const base = ("2" + String(Date.now()).slice(-8) + String(sequenciaEan++ % 1000).padStart(3, "0")).slice(0, 12);
+  const soma = [...base].reduce((t, d, i) => t + Number(d) * (i % 2 ? 3 : 1), 0);
+  return base + ((10 - (soma % 10)) % 10);
+}
+
+/** Dados completos do jogo (RN0011) para o cadastro pela API. */
+function dadosDoJogo({ titulo = `Jogo [${unico()}]`, plataforma = "PlayStation 5", genero = "Ação", pesoKg = 0.5,
+  grupoPrecificacaoId, categoriasAdicionais = [] } = {}) {
+  return {
+    titulo, plataforma, genero, categoriasAdicionais, desenvolvedora: "Estúdio Teste", distribuidora: "Distribuidora Teste",
+    classificacaoIndicativa: "12", ano: 2024, edicao: "Standard", codigoProduto: `PPSA-${unico()}`, quantidadeMidias: 1,
+    sinopse: "Jogo criado pelos testes automatizados.", alturaCm: 17, larguraCm: 13.5, profundidadeCm: 1.4, pesoKg,
+    codigoBarras: eanUnico(), grupoPrecificacaoId,
+  };
+}
+
+/**
+ * Pré-condição dos cenários de venda: jogo ativo com preço e estoque definidos. O cadastro (RF0011) forma o
+ * preço pelo custo e pelo grupo Catálogo (RN0013); o custo é escolhido para que o preço pedido fique dentro
+ * da margem, e o administrador o fixa na alteração (RF0014). O estoque vem do ajuste do administrador.
+ * Padrão: edição física de R$ 50,00 e 0,5 kg (2 unidades + frete SP = R$ 115,00). O gênero é a categoria.
+ */
 function criarJogo({ preco = 50, estoque = 10, pesoKg = 0.5, genero = "Ação" } = {}) {
-  return cy.request({ method: "POST", url: `${API}/jogos`, headers: ADMIN, body: {
-    titulo: `Jogo [${unico()}]`, plataforma: "PlayStation 5", genero, desenvolvedora: "Estúdio Teste",
-    distribuidora: "Distribuidora Teste", classificacaoIndicativa: "12", ano: 2024, codigoBarras: "7890000000000",
-    preco, estoque, pesoKg,
-  } }).its("body");
+  return cy.request(`${API}/grupos-precificacao`).its("body").then((grupos) => {
+    const grupo = grupos.find((g) => g.nome === "Catálogo") || grupos[0];
+    const valorCusto = Math.floor((preco / (1 + Number(grupo.margemLucro) / 100)) * 100) / 100;
+    const dados = dadosDoJogo({ genero, pesoKg, grupoPrecificacaoId: grupo.id });
+    return cy.request({ method: "POST", url: `${API}/jogos`, headers: ADMIN, body: { ...dados, valorCusto } }).its("body")
+      .then((jogo) => {
+        cy.request({ method: "PUT", url: `${API}/jogos/${jogo.id}`, headers: ADMIN, body: { ...dados, preco } });
+        if (estoque) ajustarEstoqueViaApi(jogo.id, estoque);
+        return cy.request({ url: `${API}/jogos/${jogo.id}`, headers: ADMIN }).its("body");
+      });
+  });
 }
 
 function criarCupomTroca(clienteId, valor) {
@@ -267,7 +297,7 @@ function abrirConsultaDoCliente(nome) {
 
 module.exports = {
   API, ADMIN, PRAZO_PADRAO, CARTAO_VISA, CARTAO_MASTER, CARTAO_RECUSADO, unico,
-  criarCliente, criarCartao, criarJogo, criarCupomTroca, definirPrazoCarrinho, ajustarEstoqueViaApi,
+  criarCliente, criarCartao, criarJogo, dadosDoJogo, eanUnico, criarCupomTroca, definirPrazoCarrinho, ajustarEstoqueViaApi,
   comprarViaApi, aguardarStatusPedido, levarAteEntregue, comprarEntregueViaApi, solicitarTrocaViaApi, concluirTrocaViaApi,
   ESPERA_VALIDACAO, linhaMinhaCompra, statusDaMinhaCompra, statusDoPedido, linhaMinhaTroca, linhaTroca, filtrarTrocas,
   abrirLoja, linhaJogo, adicionarAoCarrinho, linhaCarrinho, abrirCheckout, pagarComPrimeiroCartaoCadastrado,

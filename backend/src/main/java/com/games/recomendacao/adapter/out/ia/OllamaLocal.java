@@ -45,6 +45,8 @@ import java.util.regex.Pattern;
 public class OllamaLocal implements IaGenerativa {
 
     private static final String PASTA_MODELO_HF = "modelos/Qwen2.5-1.5B-Instruct";
+    /** Teto de tokens por resposta do chat (as respostas normais ficam bem abaixo disso). */
+    private static final int MAX_TOKENS_RESPOSTA = 800;
 
     private final ObjectMapper mapper;
     private final RestClient http;
@@ -109,7 +111,9 @@ public class OllamaLocal implements IaGenerativa {
         corpo.put("model", modelo == null ? modeloBase : modelo);
         corpo.put("messages", mensagens(instrucaoSistema, conversa));
         corpo.put("stream", false);
-        corpo.put("options", Map.of("temperature", 0.3, "num_ctx", 12288));
+        // num_predict limita o tamanho da resposta: sem ele, uma resposta que entra em repetição ocupa o modelo até
+        // encher o contexto, e as perguntas seguintes ficam na fila do Ollama até o tempo limite
+        corpo.put("options", Map.of("temperature", 0.3, "num_ctx", 12288, "num_predict", MAX_TOKENS_RESPOSTA));
         try {
             JsonNode resposta = http.post().uri(ollamaUrl + "/api/chat")
                     .contentType(MediaType.APPLICATION_JSON).body(corpo)

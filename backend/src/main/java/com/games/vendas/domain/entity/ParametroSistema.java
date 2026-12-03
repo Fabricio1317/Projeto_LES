@@ -8,6 +8,10 @@ import jakarta.persistence.*;
 public class ParametroSistema {
 
     public static final String PRAZO_BLOQUEIO_CARRINHO_SEGUNDOS = "PRAZO_BLOQUEIO_CARRINHO_SEGUNDOS";
+    /** RF0013 — valor mínimo de vendas no período para um jogo sem estoque continuar ativo. */
+    public static final String INATIVACAO_VALOR_MINIMO_VENDAS = "INATIVACAO_VALOR_MINIMO_VENDAS";
+    /** RF0013 — período, em dias, em que as vendas são somadas para a inativação automática. */
+    public static final String INATIVACAO_PERIODO_DIAS = "INATIVACAO_PERIODO_DIAS";
 
     @Id
     @Column(length = 60)

@@ -63,8 +63,8 @@ Os scripts ficam em `banco-de-dados/`:
 
 | Script | O que faz |
 |---|---|
-| `01_criacao_tabelas.sql` | Cria as 21 tabelas, com chaves, identidades, índices e chaves estrangeiras. Apaga as tabelas do Nexus antes, se já existirem, então pode ser rodado de novo para voltar ao estado inicial. |
-| `02_carga_dados.sql` | Insere os dados da apresentação: parâmetro do carrinho, catálogo (123 jogos em 372 versões), cupons promocionais, 7 clientes com preferências e conversas avaliadas, e 54 pedidos de nov/2025 a nov/2026, que geram o gráfico de análise. |
+| `01_criacao_tabelas.sql` | Cria as 25 tabelas, com chaves, identidades, índices e chaves estrangeiras. Apaga as tabelas do Nexus antes, se já existirem, então pode ser rodado de novo para voltar ao estado inicial. |
+| `02_carga_dados.sql` | Insere os dados da apresentação: parâmetros do carrinho e da inativação automática, os três grupos de precificação, catálogo (123 jogos em 372 versões), cupons promocionais, 7 clientes com preferências e conversas avaliadas, e 54 pedidos de nov/2025 a nov/2026, que geram o gráfico de análise. |
 
 Na raiz do projeto, com a senha do `postgres` em mãos:
 
@@ -176,14 +176,14 @@ código do cliente), ou o sistema o gera ao receber uma troca.
 
 ## 8. Rodar os testes automatizados
 
-**Unitários** (JUnit 5 + Mockito, 15 testes, não precisam do banco):
+**Unitários** (JUnit 5 + Mockito, 39 testes, não precisam do banco):
 
 ```powershell
 cd backend
 mvn test
 ```
 
-**Interface** (Cypress, 125 testes, com a aplicação rodando em `http://localhost:8080`).
+**Interface** (Cypress, 152 testes, com a aplicação rodando em `http://localhost:8080`).
 Em outro terminal, na raiz do projeto:
 
 ```powershell
@@ -204,7 +204,8 @@ npx cypress run --browser chrome --headed
 | `cypress/e2e/pedido-caminho-feliz.cy.js` | 23 | Carrinho, frete, pagamento com cartões e cupons e finalização |
 | `cypress/e2e/venda-ponta-a-ponta.cy.js` | 30 | Aprovação, bloqueio do carrinho, despacho, entrega, troca, cupom e segurança |
 | `cypress/e2e/analise-vendas.cy.js` | 11 | Gráfico de vendas por categoria e período |
-| `cypress/e2e/assistente-ia.cy.js` | 13 | Assistente de IA (os 2 testes de conversa real precisam do Ollama aberto) |
+| `cypress/e2e/assistente-ia.cy.js` | 24 | Assistente de IA (os testes de conversa real precisam do Ollama aberto) |
+| `cypress/e2e/cadastro-jogos.cy.js` | 27 | Jogos, precificação, entrada em estoque, perfil gerente de vendas, loja e itens finais da análise |
 
 Os testes criam clientes e jogos próprios. Para voltar o banco ao estado da apresentação,
 rode de novo os dois scripts do passo 4.

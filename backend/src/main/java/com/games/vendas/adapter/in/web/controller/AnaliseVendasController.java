@@ -38,7 +38,24 @@ public class AnaliseVendasController {
     public ResponseEntity<HistoricoVendasResponse> vendasPorCategoria(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim,
-            @RequestParam(required = false) List<String> categorias) {
-        return ResponseEntity.ok(HistoricoVendasResponse.from(service.historicoPorCategoria(inicio, fim, categorias)));
+            @RequestParam(required = false) List<String> categorias,
+            @RequestParam(required = false) String criterio) {
+        return ResponseEntity.ok(HistoricoVendasResponse.from(
+                service.historicoPorCategoria(inicio, fim, categorias, AnaliseVendasService.CriterioStatus.de(criterio))));
+    }
+
+    /** RF0058 — exporta os dados do gráfico (período, categoria, mês e valor) em planilha CSV. */
+    @GetMapping("/vendas-por-categoria/planilha")
+    public ResponseEntity<byte[]> exportarPlanilha(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim,
+            @RequestParam(required = false) List<String> categorias,
+            @RequestParam(required = false) String criterio) {
+        String csv = service.exportarCsv(inicio, fim, categorias, AnaliseVendasService.CriterioStatus.de(criterio));
+        String nome = "vendas-por-categoria_" + inicio + "_" + fim + ".csv";
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"" + nome + "\"")
+                .contentType(org.springframework.http.MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .body(csv.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }
