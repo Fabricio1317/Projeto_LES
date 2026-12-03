@@ -1,7 +1,7 @@
 # Nexus — Clientes e Vendas (backend + frontend + testes automatizados)
 
-Os módulos do Nexus, com testes automatizados de interface (Cypress) e
-unitários (JUnit) cobrindo os RF/RN/RNF do DRS:
+Os módulos do Nexus, com testes automatizados em Cypress (pela tela e pela
+API) cobrindo os RF/RN/RNF do DRS — o projeto não usa JUnit:
 
 - **Gestão de clientes** — cadastrar, consultar, alterar e inativar
   clientes, mais endereços (RF0026), cartões de crédito (RF0027), troca de
@@ -92,7 +92,6 @@ nexus-crud/
 │           │       └── persistence/repository/
 │           └── config/                         # CargaAssistente (massa de dados), RecomendacaoWebConfig
 │       resources/                              # application.properties, static/ (frontend)
-│       test/java/                              # 39 testes unitários (JUnit + Mockito): ClienteService, ConferenciaResposta, precificação, JogoService, EntradaEstoqueService e inativação automática
 ├── ia-local/                    # IA local: treinar_lora.py (ajuste fino LoRA), baixar_modelo.py, instalar_modelo_ajustado.ps1, requirements.txt
 ├── banco-de-dados/              # 01_criacao_tabelas.sql e 02_carga_dados.sql (banco da apresentação)
 ├── docs/                        # artefatos da entrega final (apresentação, DVP, casos de uso, casos de teste, estimativa)
@@ -104,6 +103,7 @@ nexus-crud/
 │   ├── e2e/analise-vendas.cy.js        # análise de vendas por categoria — roteiro mínimo 1–8 (11 testes)
 │   ├── e2e/assistente-ia.cy.js         # chatbot de recomendação com IA (RNF0044) (24 testes)
 │   ├── e2e/cadastro-jogos.cy.js        # jogos, precificação, estoque, perfil gerente, loja e itens finais da análise (27 testes)
+│   ├── e2e/regras-negocio.cy.js        # regras de negócio pela API: cliente, conferência da IA, preço, jogos, estoque e inativação automática (39 testes)
 │   └── support/                        # cpf-generator.js e vendas-helpers.js (pré-condições e ações comuns)
 ├── cypress.config.js
 └── package.json
@@ -118,13 +118,6 @@ cd backend
 mvn spring-boot:run
 ```
 
-Testes unitários (JUnit + Mockito), funcionam em JDK 21 ou mais novo:
-
-```bash
-cd backend
-mvn test
-```
-
 ### 2. Testes automatizados de interface (Cypress)
 
 Com o backend rodando em outro terminal (o frontend é servido pelo próprio Spring Boot):
@@ -135,6 +128,8 @@ npx cypress open     # modo interativo, bom para a apresentação ao vivo
 # ou
 npx cypress run      # modo headless, roda todas as suítes
 npx cypress run --spec cypress/e2e/cadastro-jogos.cy.js         # só jogos, precificação e estoque
+npx cypress run --spec cypress/e2e/regras-negocio.cy.js         # só as regras de negócio (cliente, IA, preço, jogos, estoque)
+npx cypress run --env prints=1   # fotografa a janela do Cypress no fim de cada cenário (cypress/screenshots)
 npx cypress run --spec cypress/e2e/assistente-ia.cy.js          # só o assistente com IA (apresentação)
 npx cypress run --spec cypress/e2e/analise-vendas.cy.js         # só a análise de vendas
 npx cypress run --spec cypress/e2e/venda-ponta-a-ponta.cy.js    # só a venda de ponta a ponta
@@ -180,8 +175,8 @@ detalhes de cada jogo.
 | RN0026 | Telefone (tipo + DDD + número, campos separados) e e-mail obrigatórios | `POST /api/clientes` | "não deve cadastrar cliente sem telefone e e-mail" |
 | RNF0031 | Senha forte | `POST /api/clientes`, `PATCH /api/clientes/{id}/senha` | "não deve cadastrar com senha fraca" / "não deve alterar para uma nova senha fraca" |
 | RNF0032 | Confirmação de senha | `POST /api/clientes` | "não deve cadastrar quando a confirmação diverge" |
-| RNF0033 | Senha criptografada (nunca em texto puro) | `POST /api/clientes` | validado no teste unitário `deveCadastrarClienteComDadosValidos` |
-| RNF0035 | Código único de cliente | `POST /api/clientes` | validado no teste unitário (`getCodigoCliente().startsWith("CLI-")`) |
+| RNF0033 | Senha criptografada (nunca em texto puro) | `POST /api/clientes` | `regras-negocio.cy.js`: "cadastra com dados válidos ... e a senha guardada com hash" (a senha não aparece na API nem no log, e só a senha certa é aceita na troca) |
+| RNF0035 | Código único de cliente | `POST /api/clientes` | `regras-negocio.cy.js`: o código devolvido começa com `CLI-` |
 | — | CPF inválido / duplicado | `POST /api/clientes` | "não deve cadastrar com CPF inválido" / "...com o mesmo CPF" |
 | RF0024 | Consulta com filtros combinados/isolados por nome, CPF, e-mail, código do cliente e status | `GET /api/clientes` | "deve listar" / "por nome" / "por CPF" / "pelo código do cliente" / "combinar filtros (nome + status)" |
 | RF0022 | Alterar dados cadastrais (nome, telefone, e-mail, endereço) | `PUT /api/clientes/{id}` | "deve alterar nome, telefone, e-mail e endereço" |
@@ -549,7 +544,7 @@ próprio cliente**, no painel "Minhas preferências" da aba do assistente:
        do catálogo (`RedacaoRespostas.sobreJogo`).
      - **Assunto fora de jogos** ("qual a capital da França?"): sempre a
        recusa educada padrão. Cumprimentos e agradecimentos não contam.
-     - Testes unitários: `ConferenciaRespostaTest`.
+     - Testes: `regras-negocio.cy.js`, cenário "Conferência da resposta da IA" (com a IA real).
    - **Gênero pedido:** "quero um jogo de corrida" acrescenta o bloco JOGOS DO
      GÊNERO PEDIDO, só com os jogos daquele gênero que respeitam plataformas,
      orçamento e o que o cliente já tem (`blocoGenero`).

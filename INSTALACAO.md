@@ -135,7 +135,9 @@ Isso basta para o chat funcionar. O modelo **ajustado** (`nexus-recomendador-v5`
 com as vendas e o feedback) tem cerca de 1,6 GB e não vai para o git. Há duas formas de usá-lo:
 
 - **Instalar o modelo já treinado** (pasta `nexus-recomendador-v5` com `modelo.gguf`,
-  `Modelfile` e `status.json`):
+  `Modelfile` e `status.json`). Baixe pelo link
+  https://drive.google.com/file/d/10MH0EoC54eVuvlbpC3ktc5y2FD6OnUT6/view?usp=drive_link ,
+  extraia a pasta (se vier compactada) e rode:
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\ia-local\instalar_modelo_ajustado.ps1 -PastaModelo "C:\caminho\nexus-recomendador-v5"
   ```
@@ -176,15 +178,9 @@ código do cliente), ou o sistema o gera ao receber uma troca.
 
 ## 8. Rodar os testes automatizados
 
-**Unitários** (JUnit 5 + Mockito, 39 testes, não precisam do banco):
-
-```powershell
-cd backend
-mvn test
-```
-
-**Interface** (Cypress, 152 testes, com a aplicação rodando em `http://localhost:8080`).
-Em outro terminal, na raiz do projeto:
+Todos os testes são do Cypress (191 testes em 7 arquivos; o projeto não usa JUnit). Eles
+precisam da aplicação rodando em `http://localhost:8080`. Em outro terminal, na raiz do
+projeto:
 
 ```powershell
 npm install
@@ -206,6 +202,15 @@ npx cypress run --browser chrome --headed
 | `cypress/e2e/analise-vendas.cy.js` | 11 | Gráfico de vendas por categoria e período |
 | `cypress/e2e/assistente-ia.cy.js` | 24 | Assistente de IA (os testes de conversa real precisam do Ollama aberto) |
 | `cypress/e2e/cadastro-jogos.cy.js` | 27 | Jogos, precificação, entrada em estoque, perfil gerente de vendas, loja e itens finais da análise |
+| `cypress/e2e/regras-negocio.cy.js` | 39 | Regras de negócio pela API: cadastro de cliente, conferência das respostas da IA (precisa do Ollama), preço, jogos, entrada em estoque e inativação automática |
+
+Para tirar os prints da apresentação, rode com `--env prints=1`: no fim de cada cenário o
+Cypress fotografa a própria janela (testes aprovados à esquerda, tela do sistema à direita)
+e salva em `cypress/screenshots/`:
+
+```powershell
+npx cypress run --env prints=1
+```
 
 Os testes criam clientes e jogos próprios. Para voltar o banco ao estado da apresentação,
 rode de novo os dois scripts do passo 4.
@@ -215,7 +220,7 @@ rode de novo os dois scripts do passo 4.
 A aplicação é um único `.jar` com o backend e o frontend. Ela precisa de um PostgreSQL e,
 para o chat, de um Ollama na mesma máquina (ou acessível pela rede).
 
-1. **Gerar o pacote** (roda os testes unitários antes):
+1. **Gerar o pacote:**
    ```powershell
    cd backend
    mvn clean package

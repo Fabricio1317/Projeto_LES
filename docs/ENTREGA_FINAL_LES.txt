@@ -47,10 +47,8 @@ Código-fonte:
   https://github.com/Fabricio1317/Projeto_LES/tree/master/backend
   Frontend (HTML, CSS e JavaScript, servido pelo Spring Boot):
   https://github.com/Fabricio1317/Projeto_LES/tree/master/backend/src/main/resources/static
-  Testes automatizados de interface (Cypress):
+  Testes automatizados (Cypress; todos os testes do projeto, pela tela e pela API):
   https://github.com/Fabricio1317/Projeto_LES/tree/master/cypress/e2e
-  Testes unitários (JUnit 5 + Mockito):
-  https://github.com/Fabricio1317/Projeto_LES/tree/master/backend/src/test/java
   IA local (ajuste fino do modelo de recomendação):
   https://github.com/Fabricio1317/Projeto_LES/tree/master/ia-local
 
@@ -67,7 +65,7 @@ Visão geral do projeto e rastreabilidade dos testes:
 https://github.com/Fabricio1317/Projeto_LES/blob/master/README.md
 
 Modelo de IA já ajustado (opcional; cerca de 1,6 GB, fica fora do git por causa do tamanho):
-[COLE AQUI O LINK DO GOOGLE DRIVE COM A PASTA nexus-recomendador-v5]
+https://drive.google.com/file/d/10MH0EoC54eVuvlbpC3ktc5y2FD6OnUT6/view?usp=drive_link
 Sem ele, o chat funciona com o modelo base qwen2.5:1.5b (INSTALACAO.md, seção 6).
 
 
@@ -79,15 +77,17 @@ Tudo fica em um único repositório. Estrutura da raiz:
 
 Projeto_LES/
 |-- docs/                          Documentação da entrega final
-|   |-- Nexus_Apresentacao_Final.pptx   PPT (95 slides): descrição do e-commerce, os
+|   |-- Nexus_Apresentacao_Final.pptx   PPT (138 slides): descrição do e-commerce, os
 |   |                                   protótipos comparados com as telas entregues, as
 |   |                                   38 telas do sistema (uma por slide), tecnologias
 |   |                                   planejadas x utilizadas (com o motivo de cada
-|   |                                   mudança), o kanban da atividade com os 185 cartões
-|   |                                   na situação final, checklist de todos os RF, RNF
-|   |                                   e RN do DRS, cenários de testes automatizados em
-|   |                                   bullets, prints da execução de cada suíte de
-|   |                                   testes e resumo do DVP, dos casos de uso, dos
+|   |                                   mudança), o kanban da atividade num quadro só,
+|   |                                   contínuo, com os 185 cartões na situação final,
+|   |                                   checklist de todos os RF, RNF e RN do DRS,
+|   |                                   cenários de testes automatizados em bullets, 63
+|   |                                   prints reais da janela do Cypress (um por
+|   |                                   cenário, com os testes aprovados e a tela do
+|   |                                   sistema) e resumo do DVP, dos casos de uso, dos
 |   |                                   casos de teste e da estimativa
 |   |-- DVP_Nexus_v2.docx               DVP 2.0: visão, arquitetura, tecnologias, modelo de
 |   |                                   domínio, DER, implantação, checklist e mudanças em
@@ -105,10 +105,9 @@ Projeto_LES/
 |   |                              por módulo: cliente, vendas e recomendação)
 |   |-- src/main/java/com/games/   backend
 |   |-- src/main/resources/static/ frontend (index.html, css/, js/)
-|   |-- src/main/resources/application.properties.example
-|   |                              modelo de configuração, sem senhas nem chaves reais
-|   `-- src/test/java/             testes unitários (JUnit)
-|-- cypress/e2e/                   testes automatizados de interface (6 suítes)
+|   `-- src/main/resources/application.properties.example
+|                                  modelo de configuração, sem senhas nem chaves reais
+|-- cypress/e2e/                   testes automatizados (7 suítes, todas em Cypress)
 |-- banco-de-dados/                01_criacao_tabelas.sql (25 tabelas) e
 |                                  02_carga_dados.sql (clientes, jogos, grupos de
 |                                  precificação, cupons, parâmetros e pedidos
@@ -125,7 +124,7 @@ Projeto_LES/
 
 Tecnologias: Java 21, Spring Boot 3.3.4, Maven, PostgreSQL 18, HTML/CSS/JavaScript,
 gráfico em SVG próprio, IA local Qwen2.5 1.5B no Ollama com ajuste fino LoRA,
-Cypress 13.17 e JUnit 5 com Mockito.
+Cypress 13.17 (única ferramenta de teste; o projeto não usa JUnit).
 
 Checklist do DRS (84 itens): 84 implementados. Entraram na entrega final o cadastro,
 a consulta, a alteração, a inativação e a ativação de jogos (com inativação
@@ -133,15 +132,20 @@ automática), a precificação por grupo com margem de lucro e autorização do 
 de vendas, a entrada em estoque com fornecedor, custo e data, e a exportação dos
 dados do gráfico em planilha.
 
-Testes automatizados: 191 (152 de interface em Cypress, em 6 suítes, e 39 unitários
-em JUnit). Última execução completa, em 03/12/2026: 191 aprovados e 0 falhas. Na
-primeira rodada desse dia, um teste da loja falhou porque os recomendados apareciam
-antes do catálogo carregar; o defeito (D07) foi corrigido e a suíte inteira passou
-(detalhes na seção 12 dos casos de teste e nos prints do PPT).
+Testes automatizados: 191, todos no Cypress, em 7 suítes. Os 39 testes que eram
+unitários (JUnit) passaram para o Cypress, no regras-negocio.cy.js, que confere as
+mesmas regras pela API e pela tela; o JUnit saiu do projeto. Última execução
+completa, em 03/12/2026, com o banco recriado: 191 aprovados e 0 falhas, em 13 min.
+Depois, dois testes do assistente-ia.cy.js ganharam também a conferência na tela, e
+essa suíte foi rodada de novo: 24 de 24.
+Numa rodada anterior do mesmo dia, um teste da loja tinha falhado porque os
+recomendados apareciam antes do catálogo carregar; o defeito (D07) foi corrigido
+(detalhes na seção 12 dos casos de teste). Os prints do PPT são capturas reais da
+janela do Cypress, tiradas com "npx cypress run --env prints=1".
 
-Kanban: os 185 cartões da atividade estão no PPT na situação final (171 feitos,
-9 em andamento e 5 a fazer: login com JWT, tela de login, pipeline CI/CD, Docker e
-monitoramento em produção).
+Kanban: os 185 cartões da atividade estão no PPT na situação final, num quadro só
+e contínuo (171 feitos, 9 em andamento e 5 a fazer: login com JWT, tela de login,
+pipeline CI/CD, Docker e monitoramento em produção).
 
 Para subir o sistema: siga o INSTALACAO.md na ordem (ferramentas, banco pelos
 scripts, configuração em application.properties a partir do arquivo de exemplo,

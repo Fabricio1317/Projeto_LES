@@ -119,6 +119,13 @@ describe("Assistente de recomendação com IA — RNF0044", () => {
         expect(d.feedbackDescartado, "feedback não útil fora do treino").to.be.at.least(6);
         expect(d.total).to.eq(d.exemplosVendas + d.exemplosFeedback);
       });
+
+      // na tela do assistente: o perfil da Ana com as preferências marcadas e o feedback que ela registrou
+      abrirAssistenteComo(ANA);
+      cy.get('[data-cy=pref-genero][value="RPG"]').should("be.checked");
+      cy.get('[data-cy=pref-genero][value="Aventura"]').should("be.checked");
+      cy.get('[data-cy=pref-plataforma][value="PC"]').should("be.checked");
+      cy.get("[data-cy=item-avaliacao]").should("have.length.at.least", 4);
     });
   });
 
@@ -153,6 +160,14 @@ describe("Assistente de recomendação com IA — RNF0044", () => {
         expect(linhaAna.sistema).to.contain("SUGESTÕES PARA ESTE CLIENTE");
         expect(linhaAna.sistema).to.contain("CATÁLOGO");
       });
+
+      // na tela de treinamento: o dataset que o administrador vê, com os exemplos das vendas
+      cy.visit("/index.html");
+      cy.get("[data-cy=perfil-usuario]").select("ADMINISTRADOR");
+      cy.get("[data-cy=nav-ia]").should("be.visible").click();
+      cy.get("[data-cy=ia-exemplos-vendas]").invoke("text").then(Number).should("be.greaterThan", 20);
+      cy.get("[data-cy=ia-amostra-dataset]").should("contain.text", "\"role\": \"system\"")
+        .and("contain.text", "\"role\": \"assistant\"");
     });
   });
 
