@@ -134,13 +134,16 @@ ollama pull qwen2.5:1.5b
 Isso basta para o chat funcionar. O modelo **ajustado** (`nexus-recomendador-v5`, treinado
 com as vendas e o feedback) tem cerca de 1,6 GB e não vai para o git. Há duas formas de usá-lo:
 
-- **Instalar o modelo já treinado** (pasta `nexus-recomendador-v5` com `modelo.gguf`,
-  `Modelfile` e `status.json`). Baixe pelo link
-  https://drive.google.com/file/d/10MH0EoC54eVuvlbpC3ktc5y2FD6OnUT6/view?usp=drive_link ,
-  extraia a pasta (se vier compactada) e rode:
+- **Instalar o modelo já treinado**: baixe o `nexus-v5.zip` (cerca de 1,6 GB) pelo link
+  https://drive.google.com/file/d/1-KYKI0cQJC1mON94pEoXUv5dtaOeqYgP/view?usp=drive_link
+  e extraia. A pasta `nexus-v5` traz o `instalar-v5.ps1` e, ao lado dele, a pasta
+  `nexus-recomendador-v5` (`modelo.gguf`, `Modelfile` e `status.json`). Dentro de `nexus-v5`, rode:
   ```powershell
-  powershell -ExecutionPolicy Bypass -File .\ia-local\instalar_modelo_ajustado.ps1 -PastaModelo "C:\caminho\nexus-recomendador-v5"
+  powershell -ExecutionPolicy Bypass -File .\instalar-v5.ps1 -Projeto "C:\caminho\do\nexus-crud"
   ```
+  O script confere o Ollama, copia o modelo para `ia-local\treinamentos\nexus-recomendador-v5`,
+  registra o modelo no Ollama e baixa o modelo base `qwen2.5:1.5b` de reserva. Outra forma,
+  pela raiz do projeto: `.\ia-local\instalar_modelo_ajustado.ps1 -PastaModelo "C:\caminho\nexus-v5\nexus-recomendador-v5"`.
 - **Treinar na própria máquina**: siga a seção "Instalar a IA local" do `README.md`
   (Python 3.12, PyTorch e o conversor do llama.cpp) e clique em **Treinar agora** na aba
   **IA — Treinamento**. Na CPU, o treino leva algumas horas.

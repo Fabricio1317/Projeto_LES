@@ -64,8 +64,11 @@ https://github.com/Fabricio1317/Projeto_LES/blob/master/INSTALACAO.md
 Visão geral do projeto e rastreabilidade dos testes:
 https://github.com/Fabricio1317/Projeto_LES/blob/master/README.md
 
-Modelo de IA já ajustado (opcional; cerca de 1,6 GB, fica fora do git por causa do tamanho):
-https://drive.google.com/file/d/10MH0EoC54eVuvlbpC3ktc5y2FD6OnUT6/view?usp=drive_link
+Modelo de IA já ajustado (opcional; nexus-v5.zip, cerca de 1,6 GB, fica fora do git por
+causa do tamanho):
+https://drive.google.com/file/d/1-KYKI0cQJC1mON94pEoXUv5dtaOeqYgP/view?usp=drive_link
+Para instalar: extraia o zip e, dentro da pasta nexus-v5, rode
+  powershell -ExecutionPolicy Bypass -File .\instalar-v5.ps1 -Projeto "C:\caminho\do\nexus-crud"
 Sem ele, o chat funciona com o modelo base qwen2.5:1.5b (INSTALACAO.md, seção 6).
 
 
