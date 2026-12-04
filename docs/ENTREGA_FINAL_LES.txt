@@ -77,7 +77,7 @@ Tudo fica em um único repositório. Estrutura da raiz:
 
 Projeto_LES/
 |-- docs/                          Documentação da entrega final
-|   |-- Nexus_Apresentacao_Final.pptx   PPT (138 slides): descrição do e-commerce, os
+|   |-- Nexus_Apresentacao_Final.pptx   PPT (139 slides): descrição do e-commerce, os
 |   |                                   protótipos comparados com as telas entregues, as
 |   |                                   38 telas do sistema (uma por slide), tecnologias
 |   |                                   planejadas x utilizadas (com o motivo de cada
