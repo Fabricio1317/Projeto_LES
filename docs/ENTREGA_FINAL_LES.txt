@@ -77,16 +77,17 @@ Tudo fica em um único repositório. Estrutura da raiz:
 
 Projeto_LES/
 |-- docs/                          Documentação da entrega final
-|   |-- Nexus_Apresentacao_Final.pptx   PPT (139 slides): descrição do e-commerce, os
+|   |-- Nexus_Apresentacao_Final.pptx   PPT (150 slides): descrição do e-commerce, os
 |   |                                   protótipos comparados com as telas entregues, as
 |   |                                   38 telas do sistema (uma por slide), tecnologias
 |   |                                   planejadas x utilizadas (com o motivo de cada
 |   |                                   mudança), o kanban da atividade num quadro só,
 |   |                                   contínuo, com os 185 cartões na situação final,
 |   |                                   checklist de todos os RF, RNF e RN do DRS,
-|   |                                   cenários de testes automatizados em bullets, 63
-|   |                                   prints reais da janela do Cypress (um por
-|   |                                   cenário, com os testes aprovados e a tela do
+|   |                                   cenários de testes automatizados em bullets, a
+|   |                                   lista dos testes de cada suíte como aparece no
+|   |                                   Cypress, 63 prints reais da janela do Cypress (um
+|   |                                   por cenário, com os testes aprovados e a tela do
 |   |                                   sistema) e resumo do DVP, dos casos de uso, dos
 |   |                                   casos de teste e da estimativa
 |   |-- DVP_Nexus_v2.docx               DVP 2.0: visão, arquitetura, tecnologias, modelo de
