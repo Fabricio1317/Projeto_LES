@@ -77,19 +77,17 @@ Tudo fica em um único repositório. Estrutura da raiz:
 
 Projeto_LES/
 |-- docs/                          Documentação da entrega final
-|   |-- Nexus_Apresentacao_Final.pptx   PPT (150 slides): descrição do e-commerce, os
+|   |-- Nexus_Apresentacao_Final.pptx   PPT (87 slides): descrição do e-commerce, os
 |   |                                   protótipos comparados com as telas entregues, as
 |   |                                   38 telas do sistema (uma por slide), tecnologias
 |   |                                   planejadas x utilizadas (com o motivo de cada
 |   |                                   mudança), o kanban da atividade num quadro só,
 |   |                                   contínuo, com os 185 cartões na situação final,
 |   |                                   checklist de todos os RF, RNF e RN do DRS,
-|   |                                   cenários de testes automatizados em bullets, a
-|   |                                   lista dos testes de cada suíte como aparece no
-|   |                                   Cypress, 63 prints reais da janela do Cypress (um
-|   |                                   por cenário, com os testes aprovados e a tela do
-|   |                                   sistema) e resumo do DVP, dos casos de uso, dos
-|   |                                   casos de teste e da estimativa
+|   |                                   cenários de testes automatizados em bullets, os
+|   |                                   prints da lista de testes de cada suíte como
+|   |                                   aparece no Cypress e resumo do DVP, dos casos de
+|   |                                   uso, dos casos de teste e da estimativa
 |   |-- DVP_Nexus_v2.docx               DVP 2.0: visão, arquitetura, tecnologias, modelo de
 |   |                                   domínio, DER, implantação, checklist e mudanças em
 |   |                                   relação à versão 1.0
@@ -141,8 +139,8 @@ Depois, dois testes do assistente-ia.cy.js ganharam também a conferência na te
 essa suíte foi rodada de novo: 24 de 24.
 Numa rodada anterior do mesmo dia, um teste da loja tinha falhado porque os
 recomendados apareciam antes do catálogo carregar; o defeito (D07) foi corrigido
-(detalhes na seção 12 dos casos de teste). Os prints do PPT são capturas reais da
-janela do Cypress, tiradas com "npx cypress run --env prints=1".
+(detalhes na seção 12 dos casos de teste). Os prints do PPT mostram a lista de testes
+de cada suíte como aparece no Cypress.
 
 Kanban: os 185 cartões da atividade estão no PPT na situação final, num quadro só
 e contínuo (171 feitos, 9 em andamento e 5 a fazer: login com JWT, tela de login,

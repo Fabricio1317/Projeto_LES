@@ -207,7 +207,7 @@ npx cypress run --browser chrome --headed
 | `cypress/e2e/cadastro-jogos.cy.js` | 27 | Jogos, precificação, entrada em estoque, perfil gerente de vendas, loja e itens finais da análise |
 | `cypress/e2e/regras-negocio.cy.js` | 39 | Regras de negócio pela API: cadastro de cliente, conferência das respostas da IA (precisa do Ollama), preço, jogos, entrada em estoque e inativação automática |
 
-Para tirar os prints da apresentação, rode com `--env prints=1`: no fim de cada cenário o
+Para tirar um print de cada cenário, rode com `--env prints=1`: no fim de cada cenário o
 Cypress fotografa a própria janela (testes aprovados à esquerda, tela do sistema à direita)
 e salva em `cypress/screenshots/`:
 
